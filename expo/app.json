@@ -1,17 +1,13 @@
 {
   "expo": {
     "name": "Karin Hidayah Tour",
-    "slug": "p5be400fadefa43d5a37180eb408c1f99",
+    "slug": "karin-hidayah-tour",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "scheme": "p5be400fadefa43d5a37180eb408c1f99",
-    "platforms": [
-      "ios",
-      "android",
-      "web"
-    ],
+    "platforms": ["ios", "android", "web"],
     "ios": {
       "supportsTablet": false,
       "requireFullScreen": true,

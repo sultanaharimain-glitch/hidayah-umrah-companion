@@ -64,8 +64,8 @@ export default function Agen() {
                   : "Komisi masuk setelah jamaah Anda berangkat"}
               </Text>
               <View className="mt-group flex-row gap-stack">
-                <Figure label="Jamaah bulan ini" value={stats.jamaahThisMonth} />
-                <Figure label="Terkonfirmasi" value={stats.jamaahConfirmed} />
+                <Figure label="Bulan ini" value={stats.jamaahThisMonth} />
+                <Figure label="Menunggu berangkat" value={stats.jamaahConfirmed} />
                 <Figure label="Sudah berangkat" value={stats.jamaahDeparted} />
               </View>
               <Text variant="caption" className="mt-item">

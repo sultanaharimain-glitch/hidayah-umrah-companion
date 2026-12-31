@@ -31,7 +31,7 @@ export const Route = createFileRoute("/api/public/assistant")({
           const catalogue = (packages ?? [])
             .map(
               (p) =>
-                `- ${p.name} (${p.tier}): Rp ${Number(p.price_idr).toLocaleString("id-ID")}, ${p.duration_days} hari, berangkat ${p.departure_date}, ${p.airline}, Makkah: ${p.hotel_makkah}, Madinah: ${p.hotel_madinah}, sisa ${p.seats_left} kursi`,
+                `- ${p.name} (${p.tier}): Rp ${p.price_idr.toLocaleString("id-ID")}, ${p.duration_days} hari, berangkat ${p.departure_date}, ${p.airline}, Makkah: ${p.hotel_makkah}, Madinah: ${p.hotel_madinah}, sisa ${p.seats_left} kursi`,
             )
             .join("\n");
           try {

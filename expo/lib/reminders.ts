@@ -23,7 +23,7 @@ const STEPS: { days: number; hour: number; title: string; body: string }[] = [
 
 /** Membaca tanggal ISO tanpa membiarkan tanggal kalender yang tidak valid dinormalisasi JavaScript. */
 function parseDepartureDate(value: string): { year: number; month: number; day: number } | null {
-  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(value);
+  const match = /^(\\d{4})-(\\d{2})-(\\d{2})(?:$|T)/.exec(value);
   if (!match) return null;
   const year = Number(match[1]);
   const month = Number(match[2]);

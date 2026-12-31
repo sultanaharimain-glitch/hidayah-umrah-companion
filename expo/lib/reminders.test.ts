@@ -22,16 +22,23 @@ test("pengingat yang waktunya sudah lewat tidak dibuat", () => {
   expect(list.map((r) => r.id)).toEqual(["b1-h3", "b1-h1", "b1-h0"]);
 });
 
-test("pendaftaran yang belum terkonfirmasi, batal atau sudah berangkat tidak diingatkan", () => {
-  for (const status of ["pending", "cancelled", "departed", "completed"]) {
-    expect(departureReminders([booking(status)], new Date(2027, 0, 1))).toEqual([]);
+test("tanggal keberangkatan tidak valid atau tidak sesuai format diabaikan", () => {
+  const invalid = [
+    "2027-02-31",
+    "2027-13-01",
+    "2027-00-10",
+    "14-02-2027",
+    "2027-02-14-extra",
+    "tanggal-belum-ditentukan",
+  ];
+  for (const departureDate of invalid) {
+    expect(departureReminders([booking("confirmed", departureDate)], new Date(2027, 0, 1))).toEqual([]);
   }
 });
 
-test("tanggal keberangkatan yang tidak valid atau tidak sesuai format diabaikan", () => {
-  const invalid = ["2027-02-31", "2027-13-01", "2027-00-10", "14-02-2027", "tanggal-belum-ditentukan"];
-  for (const departureDate of invalid) {
-    expect(departureReminders([booking("confirmed", departureDate)], new Date(2027, 0, 1))).toEqual([]);
+test("pendaftaran yang belum terkonfirmasi, batal atau sudah berangkat tidak diingatkan", () => {
+  for (const status of ["pending", "cancelled", "departed", "completed"]) {
+    expect(departureReminders([booking(status)], new Date(2027, 0, 1))).toEqual([]);
   }
 });
 

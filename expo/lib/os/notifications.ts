@@ -352,14 +352,17 @@ export function defineNotifications<K extends string>(kinds: Record<K, Notificat
 
   const api = {
     /** Keeps this scope's pending notifications equal to `list` while permission allows. */
-    useSchedule(list: Planned<K>[], { scope = "app" }: { scope?: string } = {}) {
+    useSchedule(list: Planned<K>[] | null, { scope = "app" }: { scope?: string } = {}) {
       const { allowed } = useNotificationPermission();
       const key = JSON.stringify(list);
       const latest = useRef(list);
       latest.current = list;
       useEffect(() => {
-        if (!native || !allowed) return;
-        enqueue(scope, () => sync(scope, latest.current));
+        if (!native || !allowed || latest.current === null) return;
+        enqueue(scope, () => {
+          const current = latest.current;
+          if (current !== null) return sync(scope, current);
+        });
       }, [key, allowed, scope]);
     },
     /** Runs `handler` for every action on, or tap of, a notification of `kind`, including ones from before mount. */

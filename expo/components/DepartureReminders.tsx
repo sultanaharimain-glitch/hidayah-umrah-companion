@@ -19,20 +19,26 @@ export function DepartureReminders() {
   const signedIn = session.status === "signedIn";
   const ready = useRootNavigationState()?.key != null;
   const [bookings, setBookings] = useState<Booking[]>([]);
+  const [bookingsLoaded, setBookingsLoaded] = useState(false);
   const [now, setNow] = useState<Date | null>(null);
   const [opened, setOpened] = useState(false);
 
   useEffect(() => {
     if (!signedIn) {
       setBookings([]);
+      setBookingsLoaded(true);
       return;
     }
+    setBookingsLoaded(false);
     let live = true;
     const load = () => {
       setNow(new Date());
       listMyBookings()
         .then((result) => {
-          if (live) setBookings(result.bookings);
+          if (live) {
+            setBookings(result.bookings);
+            setBookingsLoaded(true);
+          }
         })
         // Tanpa koneksi, pengingat yang sudah terjadwal di ponsel tetap berjalan.
         .catch(() => undefined);
@@ -60,7 +66,8 @@ export function DepartureReminders() {
         : [],
     [bookings, now],
   );
-  notices.useSchedule(plan);
+  // Jangan batalkan jadwal lama ketika data booking masih dimuat atau API sedang gagal.
+  notices.useSchedule(bookingsLoaded ? plan : null);
   notices.useAction("keberangkatan", () => setOpened(true));
 
   useEffect(() => {

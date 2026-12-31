@@ -10,33 +10,194 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ApiPublicAgentApplicationRouteImport } from './routes/api/public/agent-application'
+import { Route as ApiPublicAssistantRouteImport } from './routes/api/public/assistant'
+import { Route as ApiPublicBookingsRouteImport } from './routes/api/public/bookings'
+import { Route as ApiPublicMeRouteImport } from './routes/api/public/me'
+import { Route as ApiPublicNotificationsRouteImport } from './routes/api/public/notifications'
+import { Route as ApiPublicPackagesRouteImport } from './routes/api/public/packages'
+import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
+import { Route as ApiPublicAdminApplicationsRouteImport } from './routes/api/public/admin.applications'
+import { Route as ApiPublicAdminBookingsRouteImport } from './routes/api/public/admin.bookings'
+import { Route as ApiPublicPackagesIdRouteImport } from './routes/api/public/packages.$id'
+import { Route as ApiPublicAdminApplicationsIdRouteImport } from './routes/api/public/admin.applications.$id'
+import { Route as ApiPublicAdminBookingsIdRouteImport } from './routes/api/public/admin.bookings.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicAgentApplicationRoute =
+  ApiPublicAgentApplicationRouteImport.update({
+    id: '/api/public/agent-application',
+    path: '/api/public/agent-application',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicAssistantRoute = ApiPublicAssistantRouteImport.update({
+  id: '/api/public/assistant',
+  path: '/api/public/assistant',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicBookingsRoute = ApiPublicBookingsRouteImport.update({
+  id: '/api/public/bookings',
+  path: '/api/public/bookings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicMeRoute = ApiPublicMeRouteImport.update({
+  id: '/api/public/me',
+  path: '/api/public/me',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicNotificationsRoute = ApiPublicNotificationsRouteImport.update({
+  id: '/api/public/notifications',
+  path: '/api/public/notifications',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicPackagesRoute = ApiPublicPackagesRouteImport.update({
+  id: '/api/public/packages',
+  path: '/api/public/packages',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicVersionRoute = ApiPublicVersionRouteImport.update({
+  id: '/api/public/version',
+  path: '/api/public/version',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicAdminApplicationsRoute =
+  ApiPublicAdminApplicationsRouteImport.update({
+    id: '/api/public/admin/applications',
+    path: '/api/public/admin/applications',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicAdminBookingsRoute = ApiPublicAdminBookingsRouteImport.update({
+  id: '/api/public/admin/bookings',
+  path: '/api/public/admin/bookings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicPackagesIdRoute = ApiPublicPackagesIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => ApiPublicPackagesRoute,
+} as any)
+const ApiPublicAdminApplicationsIdRoute =
+  ApiPublicAdminApplicationsIdRouteImport.update({
+    id: '/$id',
+    path: '/$id',
+    getParentRoute: () => ApiPublicAdminApplicationsRoute,
+  } as any)
+const ApiPublicAdminBookingsIdRoute =
+  ApiPublicAdminBookingsIdRouteImport.update({
+    id: '/$id',
+    path: '/$id',
+    getParentRoute: () => ApiPublicAdminBookingsRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/api/public/agent-application': typeof ApiPublicAgentApplicationRoute
+  '/api/public/assistant': typeof ApiPublicAssistantRoute
+  '/api/public/bookings': typeof ApiPublicBookingsRoute
+  '/api/public/me': typeof ApiPublicMeRoute
+  '/api/public/notifications': typeof ApiPublicNotificationsRoute
+  '/api/public/packages': typeof ApiPublicPackagesRouteWithChildren
+  '/api/public/version': typeof ApiPublicVersionRoute
+  '/api/public/admin/applications': typeof ApiPublicAdminApplicationsRouteWithChildren
+  '/api/public/admin/bookings': typeof ApiPublicAdminBookingsRouteWithChildren
+  '/api/public/packages/$id': typeof ApiPublicPackagesIdRoute
+  '/api/public/admin/applications/$id': typeof ApiPublicAdminApplicationsIdRoute
+  '/api/public/admin/bookings/$id': typeof ApiPublicAdminBookingsIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/api/public/agent-application': typeof ApiPublicAgentApplicationRoute
+  '/api/public/assistant': typeof ApiPublicAssistantRoute
+  '/api/public/bookings': typeof ApiPublicBookingsRoute
+  '/api/public/me': typeof ApiPublicMeRoute
+  '/api/public/notifications': typeof ApiPublicNotificationsRoute
+  '/api/public/packages': typeof ApiPublicPackagesRouteWithChildren
+  '/api/public/version': typeof ApiPublicVersionRoute
+  '/api/public/admin/applications': typeof ApiPublicAdminApplicationsRouteWithChildren
+  '/api/public/admin/bookings': typeof ApiPublicAdminBookingsRouteWithChildren
+  '/api/public/packages/$id': typeof ApiPublicPackagesIdRoute
+  '/api/public/admin/applications/$id': typeof ApiPublicAdminApplicationsIdRoute
+  '/api/public/admin/bookings/$id': typeof ApiPublicAdminBookingsIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/api/public/agent-application': typeof ApiPublicAgentApplicationRoute
+  '/api/public/assistant': typeof ApiPublicAssistantRoute
+  '/api/public/bookings': typeof ApiPublicBookingsRoute
+  '/api/public/me': typeof ApiPublicMeRoute
+  '/api/public/notifications': typeof ApiPublicNotificationsRoute
+  '/api/public/packages': typeof ApiPublicPackagesRouteWithChildren
+  '/api/public/version': typeof ApiPublicVersionRoute
+  '/api/public/admin/applications': typeof ApiPublicAdminApplicationsRouteWithChildren
+  '/api/public/admin/bookings': typeof ApiPublicAdminBookingsRouteWithChildren
+  '/api/public/packages/$id': typeof ApiPublicPackagesIdRoute
+  '/api/public/admin/applications/$id': typeof ApiPublicAdminApplicationsIdRoute
+  '/api/public/admin/bookings/$id': typeof ApiPublicAdminBookingsIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/api/public/agent-application'
+    | '/api/public/assistant'
+    | '/api/public/bookings'
+    | '/api/public/me'
+    | '/api/public/notifications'
+    | '/api/public/packages'
+    | '/api/public/version'
+    | '/api/public/admin/applications'
+    | '/api/public/admin/bookings'
+    | '/api/public/packages/$id'
+    | '/api/public/admin/applications/$id'
+    | '/api/public/admin/bookings/$id'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/api/public/agent-application'
+    | '/api/public/assistant'
+    | '/api/public/bookings'
+    | '/api/public/me'
+    | '/api/public/notifications'
+    | '/api/public/packages'
+    | '/api/public/version'
+    | '/api/public/admin/applications'
+    | '/api/public/admin/bookings'
+    | '/api/public/packages/$id'
+    | '/api/public/admin/applications/$id'
+    | '/api/public/admin/bookings/$id'
+  id:
+    | '__root__'
+    | '/'
+    | '/api/public/agent-application'
+    | '/api/public/assistant'
+    | '/api/public/bookings'
+    | '/api/public/me'
+    | '/api/public/notifications'
+    | '/api/public/packages'
+    | '/api/public/version'
+    | '/api/public/admin/applications'
+    | '/api/public/admin/bookings'
+    | '/api/public/packages/$id'
+    | '/api/public/admin/applications/$id'
+    | '/api/public/admin/bookings/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ApiPublicAgentApplicationRoute: typeof ApiPublicAgentApplicationRoute
+  ApiPublicAssistantRoute: typeof ApiPublicAssistantRoute
+  ApiPublicBookingsRoute: typeof ApiPublicBookingsRoute
+  ApiPublicMeRoute: typeof ApiPublicMeRoute
+  ApiPublicNotificationsRoute: typeof ApiPublicNotificationsRoute
+  ApiPublicPackagesRoute: typeof ApiPublicPackagesRouteWithChildren
+  ApiPublicVersionRoute: typeof ApiPublicVersionRoute
+  ApiPublicAdminApplicationsRoute: typeof ApiPublicAdminApplicationsRouteWithChildren
+  ApiPublicAdminBookingsRoute: typeof ApiPublicAdminBookingsRouteWithChildren
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +209,143 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/agent-application': {
+      id: '/api/public/agent-application'
+      path: '/api/public/agent-application'
+      fullPath: '/api/public/agent-application'
+      preLoaderRoute: typeof ApiPublicAgentApplicationRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/assistant': {
+      id: '/api/public/assistant'
+      path: '/api/public/assistant'
+      fullPath: '/api/public/assistant'
+      preLoaderRoute: typeof ApiPublicAssistantRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/bookings': {
+      id: '/api/public/bookings'
+      path: '/api/public/bookings'
+      fullPath: '/api/public/bookings'
+      preLoaderRoute: typeof ApiPublicBookingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/me': {
+      id: '/api/public/me'
+      path: '/api/public/me'
+      fullPath: '/api/public/me'
+      preLoaderRoute: typeof ApiPublicMeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/notifications': {
+      id: '/api/public/notifications'
+      path: '/api/public/notifications'
+      fullPath: '/api/public/notifications'
+      preLoaderRoute: typeof ApiPublicNotificationsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/packages': {
+      id: '/api/public/packages'
+      path: '/api/public/packages'
+      fullPath: '/api/public/packages'
+      preLoaderRoute: typeof ApiPublicPackagesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/version': {
+      id: '/api/public/version'
+      path: '/api/public/version'
+      fullPath: '/api/public/version'
+      preLoaderRoute: typeof ApiPublicVersionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/admin/applications': {
+      id: '/api/public/admin/applications'
+      path: '/api/public/admin/applications'
+      fullPath: '/api/public/admin/applications'
+      preLoaderRoute: typeof ApiPublicAdminApplicationsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/admin/bookings': {
+      id: '/api/public/admin/bookings'
+      path: '/api/public/admin/bookings'
+      fullPath: '/api/public/admin/bookings'
+      preLoaderRoute: typeof ApiPublicAdminBookingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/packages/$id': {
+      id: '/api/public/packages/$id'
+      path: '/$id'
+      fullPath: '/api/public/packages/$id'
+      preLoaderRoute: typeof ApiPublicPackagesIdRouteImport
+      parentRoute: typeof ApiPublicPackagesRoute
+    }
+    '/api/public/admin/applications/$id': {
+      id: '/api/public/admin/applications/$id'
+      path: '/$id'
+      fullPath: '/api/public/admin/applications/$id'
+      preLoaderRoute: typeof ApiPublicAdminApplicationsIdRouteImport
+      parentRoute: typeof ApiPublicAdminApplicationsRoute
+    }
+    '/api/public/admin/bookings/$id': {
+      id: '/api/public/admin/bookings/$id'
+      path: '/$id'
+      fullPath: '/api/public/admin/bookings/$id'
+      preLoaderRoute: typeof ApiPublicAdminBookingsIdRouteImport
+      parentRoute: typeof ApiPublicAdminBookingsRoute
+    }
   }
 }
 
+interface ApiPublicPackagesRouteChildren {
+  ApiPublicPackagesIdRoute: typeof ApiPublicPackagesIdRoute
+}
+
+const ApiPublicPackagesRouteChildren: ApiPublicPackagesRouteChildren = {
+  ApiPublicPackagesIdRoute: ApiPublicPackagesIdRoute,
+}
+
+const ApiPublicPackagesRouteWithChildren =
+  ApiPublicPackagesRoute._addFileChildren(ApiPublicPackagesRouteChildren)
+
+interface ApiPublicAdminApplicationsRouteChildren {
+  ApiPublicAdminApplicationsIdRoute: typeof ApiPublicAdminApplicationsIdRoute
+}
+
+const ApiPublicAdminApplicationsRouteChildren: ApiPublicAdminApplicationsRouteChildren =
+  {
+    ApiPublicAdminApplicationsIdRoute: ApiPublicAdminApplicationsIdRoute,
+  }
+
+const ApiPublicAdminApplicationsRouteWithChildren =
+  ApiPublicAdminApplicationsRoute._addFileChildren(
+    ApiPublicAdminApplicationsRouteChildren,
+  )
+
+interface ApiPublicAdminBookingsRouteChildren {
+  ApiPublicAdminBookingsIdRoute: typeof ApiPublicAdminBookingsIdRoute
+}
+
+const ApiPublicAdminBookingsRouteChildren: ApiPublicAdminBookingsRouteChildren =
+  {
+    ApiPublicAdminBookingsIdRoute: ApiPublicAdminBookingsIdRoute,
+  }
+
+const ApiPublicAdminBookingsRouteWithChildren =
+  ApiPublicAdminBookingsRoute._addFileChildren(
+    ApiPublicAdminBookingsRouteChildren,
+  )
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ApiPublicAgentApplicationRoute: ApiPublicAgentApplicationRoute,
+  ApiPublicAssistantRoute: ApiPublicAssistantRoute,
+  ApiPublicBookingsRoute: ApiPublicBookingsRoute,
+  ApiPublicMeRoute: ApiPublicMeRoute,
+  ApiPublicNotificationsRoute: ApiPublicNotificationsRoute,
+  ApiPublicPackagesRoute: ApiPublicPackagesRouteWithChildren,
+  ApiPublicVersionRoute: ApiPublicVersionRoute,
+  ApiPublicAdminApplicationsRoute: ApiPublicAdminApplicationsRouteWithChildren,
+  ApiPublicAdminBookingsRoute: ApiPublicAdminBookingsRouteWithChildren,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -1,0 +1,233 @@
+// lovable-skill: expo-backend-api@14. Generated from src/routes/api/public/ by `bun run gen:api`; do not edit.
+import { api, setTokenProvider } from "./lovable-api";
+import { getAccessToken } from "./api-auth";
+
+export { ApiError } from "./lovable-api";
+
+setTokenProvider(getAccessToken);
+
+export interface AdminListApplicationsOutput {
+  applications: {
+    id: string;
+    fullName: string;
+    phone: string;
+    city: string;
+    roleWanted: string;
+    experience: string;
+    status: string;
+    createdAt: string;
+  }[];
+}
+export function adminListApplications(): Promise<AdminListApplicationsOutput> {
+  return api.get<AdminListApplicationsOutput>(`/api/public/admin/applications`);
+}
+
+export interface AdminListBookingsOutput {
+  bookings: {
+    id: string;
+    packageId: string;
+    packageName: string;
+    departureDate: string;
+    pax: number;
+    contactName: string;
+    contactPhone: string;
+    note: string;
+    status: string;
+    createdAt: string;
+  }[];
+}
+export function adminListBookings(): Promise<AdminListBookingsOutput> {
+  return api.get<AdminListBookingsOutput>(`/api/public/admin/bookings`);
+}
+
+export interface AdminReviewApplicationInput {
+  id: string;
+  decision: "approved" | "rejected";
+}
+export interface AdminReviewApplicationOutput {
+  id: string;
+  fullName: string;
+  phone: string;
+  city: string;
+  roleWanted: string;
+  experience: string;
+  status: string;
+  createdAt: string;
+}
+export function adminReviewApplication(input: AdminReviewApplicationInput): Promise<AdminReviewApplicationOutput> {
+  const { id, ...rest } = input;
+  return api.patch<AdminReviewApplicationOutput>(`/api/public/admin/applications/${encodeURIComponent(String(id))}`, rest);
+}
+
+export interface AdminUpdateBookingInput {
+  id: string;
+  status: "pending" | "confirmed" | "departed" | "completed" | "cancelled";
+}
+export interface AdminUpdateBookingOutput {
+  id: string;
+  packageId: string;
+  packageName: string;
+  departureDate: string;
+  pax: number;
+  contactName: string;
+  contactPhone: string;
+  note: string;
+  status: string;
+  createdAt: string;
+}
+export function adminUpdateBooking(input: AdminUpdateBookingInput): Promise<AdminUpdateBookingOutput> {
+  const { id, ...rest } = input;
+  return api.patch<AdminUpdateBookingOutput>(`/api/public/admin/bookings/${encodeURIComponent(String(id))}`, rest);
+}
+
+export interface AskAssistantInput {
+  /**
+   * @minItems 1
+   * @maxItems 40
+   */
+  messages: {
+    role: "user" | "assistant";
+    content: string;
+  }[];
+}
+export interface AskAssistantOutput {
+  reply: string;
+}
+export function askAssistant(input: AskAssistantInput): Promise<AskAssistantOutput> {
+  return api.post<AskAssistantOutput>(`/api/public/assistant`, input);
+}
+
+export interface CreateBookingInput {
+  packageId: string;
+  pax: number;
+  contactName: string;
+  contactPhone: string;
+  note?: string;
+}
+export interface CreateBookingOutput {
+  id: string;
+  packageId: string;
+  packageName: string;
+  departureDate: string;
+  pax: number;
+  contactName: string;
+  contactPhone: string;
+  note: string;
+  status: string;
+  createdAt: string;
+}
+export function createBooking(input: CreateBookingInput): Promise<CreateBookingOutput> {
+  return api.post<CreateBookingOutput>(`/api/public/bookings`, input);
+}
+
+export interface GetMeOutput {
+  status: string;
+  roles: string[];
+  applicationStatus: string | null;
+  applicationRole: string | null;
+  unreadNotifications: number;
+}
+export function getMe(): Promise<GetMeOutput> {
+  return api.get<GetMeOutput>(`/api/public/me`);
+}
+
+export interface GetPackageInput {
+  id: string;
+}
+export interface GetPackageOutput {
+  id: string;
+  name: string;
+  tier: string;
+  summary: string;
+  priceIdr: number;
+  durationDays: number;
+  departureDate: string;
+  airline: string;
+  hotelMakkah: string;
+  hotelMadinah: string;
+  seatsLeft: number;
+  highlights: string[];
+}
+export function getPackage(input: GetPackageInput): Promise<GetPackageOutput> {
+  const { id, ...rest } = input;
+  return api.get<GetPackageOutput>(`/api/public/packages/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
+}
+
+export interface ListMyBookingsOutput {
+  bookings: {
+    id: string;
+    packageId: string;
+    packageName: string;
+    departureDate: string;
+    pax: number;
+    contactName: string;
+    contactPhone: string;
+    note: string;
+    status: string;
+    createdAt: string;
+  }[];
+}
+export function listMyBookings(): Promise<ListMyBookingsOutput> {
+  return api.get<ListMyBookingsOutput>(`/api/public/bookings`);
+}
+
+export interface ListNotificationsOutput {
+  notifications: {
+    id: string;
+    title: string;
+    body: string;
+    read: boolean;
+    createdAt: string;
+  }[];
+}
+export function listNotifications(): Promise<ListNotificationsOutput> {
+  return api.get<ListNotificationsOutput>(`/api/public/notifications`);
+}
+
+export interface ListPackagesOutput {
+  packages: {
+    id: string;
+    name: string;
+    tier: string;
+    summary: string;
+    priceIdr: number;
+    durationDays: number;
+    departureDate: string;
+    airline: string;
+    hotelMakkah: string;
+    hotelMadinah: string;
+    seatsLeft: number;
+    highlights: string[];
+  }[];
+}
+export function listPackages(): Promise<ListPackagesOutput> {
+  return api.get<ListPackagesOutput>(`/api/public/packages`);
+}
+
+export interface MarkNotificationsReadOutput {
+  ok: boolean;
+}
+export function markNotificationsRead(): Promise<MarkNotificationsReadOutput> {
+  return api.post<MarkNotificationsReadOutput>(`/api/public/notifications`);
+}
+
+export interface SubmitAgentApplicationInput {
+  fullName: string;
+  phone: string;
+  city: string;
+  roleWanted: "agent" | "tour_leader" | "muthowif";
+  experience?: string;
+}
+export interface SubmitAgentApplicationOutput {
+  id: string;
+  fullName: string;
+  phone: string;
+  city: string;
+  roleWanted: string;
+  experience: string;
+  status: string;
+  createdAt: string;
+}
+export function submitAgentApplication(input: SubmitAgentApplicationInput): Promise<SubmitAgentApplicationOutput> {
+  return api.post<SubmitAgentApplicationOutput>(`/api/public/agent-application`, input);
+}

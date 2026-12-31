@@ -13,36 +13,36 @@ export const hairline = StyleSheet.hairlineWidth;
 // Hex mirror of the RGB channels in global.css — change a token in both places.
 export const palette = {
   light: {
-    background: "#f2f2f7",
-    foreground: "#000000",
-    card: "#ffffff",
-    cardForeground: "#000000",
-    primary: "#0040dd",
+    background: "#ffffff",
+    foreground: "#111a33",
+    card: "#f3f4f8",
+    cardForeground: "#111a33",
+    primary: "#a01825",
     primaryForeground: "#ffffff",
-    secondary: "#e5e5ea",
-    secondaryForeground: "#000000",
-    muted: "#e5e5ea",
-    mutedForeground: "#5c5c61",
+    secondary: "#eceef3",
+    secondaryForeground: "#111a33",
+    muted: "#eceef3",
+    mutedForeground: "#596079",
     destructive: "#d70015",
     destructiveForeground: "#ffffff",
-    border: "#e7e7e8",
-    input: "#e5e5ea",
+    border: "#e2e4ec",
+    input: "#eff0f5",
   },
   dark: {
-    background: "#000000",
-    foreground: "#ffffff",
-    card: "#1c1c1e",
-    cardForeground: "#ffffff",
-    primary: "#409cff",
-    primaryForeground: "#000000",
-    secondary: "#2c2c2e",
-    secondaryForeground: "#ffffff",
-    muted: "#2c2c2e",
-    mutedForeground: "#98989d",
+    background: "#0b1226",
+    foreground: "#f4f1ea",
+    card: "#151d38",
+    cardForeground: "#f4f1ea",
+    primary: "#ec6a7a",
+    primaryForeground: "#1c0509",
+    secondary: "#1d2747",
+    secondaryForeground: "#f4f1ea",
+    muted: "#1d2747",
+    mutedForeground: "#a2a9c2",
     destructive: "#ff453a",
     destructiveForeground: "#000000",
-    border: "#38383a",
-    input: "#2c2c2e",
+    border: "#283256",
+    input: "#1d2747",
   },
 } as const;
 
@@ -88,3 +88,7 @@ export const navigationThemes: Record<ColorScheme, Theme> = {
   light: navigationTheme("light", DefaultTheme),
   dark: navigationTheme("dark", DarkTheme),
 };
+
+// Warna merek Karin Hidayah Tour: navy kiswah, emas sulaman, merah logo. Sama di kedua tampilan.
+export const brand = { navy: "#14234b", navyDeep: "#0b1226", gold: "#dcb264", crimson: "#a01825", onNavy: "#ffffff", onNavyMuted: "#c3c9dd" } as const;
+export const fonts = { display: "PlayfairDisplay_700Bold", displayItalic: "PlayfairDisplay_700Bold_Italic" } as const;

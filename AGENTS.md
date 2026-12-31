@@ -45,3 +45,9 @@ Common findings:
   handler.
 - Component defined inside a component: move it to module level.
 - File over 600 lines: move a component, hook or helper into its own file.
+
+## Architecture
+- The product is the Expo phone app in `expo/`; the TanStack Start web app is only its backend (no pages of its own), so the editor keeps previewing the phone app.
+- Phone data goes only through zod operations under `src/routes/api/public/`, with shared schemas in `src/lib/api-schemas/`; row-level security stays the access rule, checked again in admin operations.
+- Roles live in `public.user_roles` (`has_role`, `is_team`); jamaah status (calon/jamaah/alumni) is derived from booking statuses, never stored, so it cannot drift from the bookings.
+- Prayer times and qibla are computed on the phone (`expo/lib/prayer.ts`, `adhan`), so they work offline and need no location permission.

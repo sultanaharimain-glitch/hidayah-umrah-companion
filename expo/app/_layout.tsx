@@ -1,6 +1,7 @@
 // Gesture handler must load before navigation modules (Expo Router requirement).
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import "../global.css";
+import { PlayfairDisplay_700Bold, PlayfairDisplay_700Bold_Italic, useFonts } from "@expo-google-fonts/playfair-display";
 import Constants from "expo-constants";
 import { Stack, ThemeProvider } from "expo-router";
 import { StatusBar } from "expo-status-bar";
@@ -9,6 +10,7 @@ import { useLayoutEffect } from "react";
 import { Platform } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
+import { LovableApiGate } from "../components/lovable-api-gate";
 import { LovablePreviewErrorReporter } from "../components/lovable-preview-error-reporter";
 import { isEmbeddedWeb, LovablePreviewSafeArea } from "../components/lovable-preview-safe-area";
 import { LovablePreviewTextSelection } from "../components/lovable-preview-text-selection";
@@ -17,7 +19,7 @@ import { platformStackOptions } from "../components/native/stackOptions";
 import { OSBridge } from "../components/os/OSBridge";
 import { ExpandHost } from "../components/ui/ExpandCard";
 import { ReduceMotionSync, useEntranceReady } from "../lib/motion";
-import { navigationThemes, useAppColorScheme } from "../lib/theme";
+import { navigationThemes, useAppColorScheme, useThemeColors } from "../lib/theme";
 import { ToastHost } from "../components/ui/Toast";
 
 // Only Quick view has a document; the phone's type check has no DOM types.
@@ -57,6 +59,8 @@ export const unstable_settings = {
 export default function RootLayout() {
   const scheme = useAppColorScheme();
   const entranceReady = useEntranceReady();
+  const [fontsLoaded, fontsFailed] = useFonts({ PlayfairDisplay_700Bold, PlayfairDisplay_700Bold_Italic });
+  const colors = useThemeColors();
 
   useLayoutEffect(() => {
     // Native applies app.json's userInterfaceStyle itself; on web nothing reads it, so seed NativeWind's store.
@@ -71,7 +75,16 @@ export default function RootLayout() {
   }, [scheme]);
 
   // A few milliseconds on Android and web, while storage answers which screens have had their entrance.
-  if (!entranceReady) return null;
+  if (!entranceReady || (!fontsLoaded && !fontsFailed)) return null;
+
+  const pushed = (title: string) => ({
+    headerShown: true,
+    title,
+    headerBackTitle: "Kembali",
+    headerShadowVisible: false,
+    headerStyle: Platform.OS === "web" ? { backgroundColor: colors.background } : undefined,
+    contentStyle: { backgroundColor: colors.background },
+  });
 
   return (
     // Native gesture components need this root, and Expo Router does not provide it.
@@ -86,12 +99,25 @@ export default function RootLayout() {
                 <OSBridge />
                 <StatusBar style="auto" />
                 <ExpandHost>
-                  <Stack
-                    screenOptions={{
-                      headerShown: false,
-                      ...platformStackOptions,
-                    }}
-                  />
+                  <LovableApiGate>
+                    <Stack
+                      screenOptions={{
+                        headerShown: false,
+                        ...platformStackOptions,
+                      }}
+                    >
+                      <Stack.Screen name="(tabs)" />
+                      <Stack.Screen name="paket/[id]" options={pushed("Paket")} />
+                      <Stack.Screen name="ibadah/dzikir" options={pushed("Dzikir")} />
+                      <Stack.Screen name="ibadah/doa" options={pushed("Doa Umrah")} />
+                      <Stack.Screen name="ibadah/manasik" options={pushed("Manasik Umrah")} />
+                      <Stack.Screen name="ibadah/kiblat" options={pushed("Arah Kiblat")} />
+                      <Stack.Screen name="daftar-mitra" options={pushed("Daftar Mitra")} />
+                      <Stack.Screen name="notifikasi" options={pushed("Notifikasi")} />
+                      <Stack.Screen name="tim" options={pushed("Panel Tim")} />
+                      <Stack.Screen name="privacy-policy" options={pushed("Kebijakan Privasi")} />
+                    </Stack>
+                  </LovableApiGate>
                 </ExpandHost>
                 <ToastHost />
               </ThemeProvider>

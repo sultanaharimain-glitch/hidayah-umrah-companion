@@ -19,7 +19,8 @@ export const Route = createFileRoute("/api/public/me")({
         handler: async ({ supabase, userId }) => {
           const [roles, bookings, application, unread] = await Promise.all([
             supabase.from("user_roles").select("role").eq("user_id", userId),
-            supabase.from("bookings").select("status").eq("user_id", userId),
+            // Pendaftaran yang dibuat agen untuk jamaahnya tidak mengubah status jamaah si agen.
+            supabase.from("bookings").select("status").eq("user_id", userId).is("agent_id", null),
             supabase.from("agent_applications").select("status, role_wanted").eq("user_id", userId).maybeSingle(),
             supabase.from("notifications").select("id", { count: "exact", head: true }).eq("user_id", userId).is("read_at", null),
           ]);

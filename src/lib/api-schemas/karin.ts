@@ -41,7 +41,7 @@ export const toPackage = (row: PackageRow) => ({
   name: row.name,
   tier: row.tier,
   summary: row.summary,
-  priceIdr: Number(row.price_idr),
+  priceIdr: row.price_idr,
   durationDays: row.duration_days,
   departureDate: row.departure_date,
   airline: row.airline,
@@ -150,3 +150,77 @@ export const BOOKING_STATUS_LABEL: Record<string, string> = {
   completed: "selesai",
   cancelled: "dibatalkan",
 };
+
+// Komisi agen: nominal per jamaah diisi admin di tiap paket. Terkonfirmasi = menunggu keberangkatan, berangkat/selesai = diperoleh.
+export function commissionState(status: string): "none" | "pending" | "earned" {
+  if (status === "departed" || status === "completed") return "earned";
+  if (status === "confirmed") return "pending";
+  return "none";
+}
+
+export const AgentBooking = Booking.extend({ commissionIdr: z.number(), commissionEarned: z.boolean() });
+
+export const toAgentBooking = (row: BookingRow, commissionPerJamaahIdr: number) => {
+  const state = commissionState(row.status);
+  return { ...toBooking(row), commissionIdr: state === "none" ? 0 : row.pax * commissionPerJamaahIdr, commissionEarned: state === "earned" };
+};
+
+export const AgentPackage = Package.extend({ commissionIdr: z.number() });
+
+export const PackageCommission = z.object({
+  id: z.uuid(),
+  name: z.string(),
+  tier: z.string(),
+  departureDate: z.string(),
+  commissionIdr: z.number(),
+});
+
+export const AgentDashboard = z.object({
+  commissionEarnedIdr: z.number(),
+  commissionPendingIdr: z.number(),
+  jamaahTotal: z.number(),
+  jamaahThisMonth: z.number(),
+  jamaahWaiting: z.number(),
+  jamaahConfirmed: z.number(),
+  jamaahDeparted: z.number(),
+  jamaahCancelled: z.number(),
+});
+
+export interface AgentSummaryRow {
+  month: string;
+  status: string;
+  pax: number;
+  commission_idr: number;
+}
+
+/** Menjumlahkan ringkasan per bulan dan status; `currentMonth` berbentuk "2027-01-01". Pendaftaran batal tidak dihitung sebagai jamaah. */
+export function summarizeAgent(rows: AgentSummaryRow[], currentMonth: string) {
+  const out = {
+    commissionEarnedIdr: 0,
+    commissionPendingIdr: 0,
+    jamaahTotal: 0,
+    jamaahThisMonth: 0,
+    jamaahWaiting: 0,
+    jamaahConfirmed: 0,
+    jamaahDeparted: 0,
+    jamaahCancelled: 0,
+  };
+  for (const row of rows) {
+    const pax = row.pax;
+    if (row.status === "cancelled") {
+      out.jamaahCancelled += pax;
+      continue;
+    }
+    out.jamaahTotal += pax;
+    if (row.month.slice(0, 7) === currentMonth.slice(0, 7)) out.jamaahThisMonth += pax;
+    const state = commissionState(row.status);
+    if (state === "earned") {
+      out.jamaahDeparted += pax;
+      out.commissionEarnedIdr += row.commission_idr;
+    } else if (state === "pending") {
+      out.jamaahConfirmed += pax;
+      out.commissionPendingIdr += row.commission_idr;
+    } else out.jamaahWaiting += pax;
+  }
+  return out;
+}

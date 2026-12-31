@@ -15,6 +15,7 @@ export const Route = createFileRoute("/api/public/bookings")({
             .from("bookings")
             .select(BOOKING_COLUMNS)
             .eq("user_id", userId)
+            .is("agent_id", null)
             .order("created_at", { ascending: false })
             .order("id");
           if (error) throw error;

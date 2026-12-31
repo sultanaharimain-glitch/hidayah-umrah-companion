@@ -19,9 +19,14 @@ import { Route as ApiPublicPackagesRouteImport } from './routes/api/public/packa
 import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
 import { Route as ApiPublicAdminApplicationsRouteImport } from './routes/api/public/admin.applications'
 import { Route as ApiPublicAdminBookingsRouteImport } from './routes/api/public/admin.bookings'
+import { Route as ApiPublicAdminPackagesRouteImport } from './routes/api/public/admin.packages'
+import { Route as ApiPublicAgentBookingsRouteImport } from './routes/api/public/agent.bookings'
+import { Route as ApiPublicAgentDashboardRouteImport } from './routes/api/public/agent.dashboard'
+import { Route as ApiPublicAgentPackagesRouteImport } from './routes/api/public/agent.packages'
 import { Route as ApiPublicPackagesIdRouteImport } from './routes/api/public/packages.$id'
 import { Route as ApiPublicAdminApplicationsIdRouteImport } from './routes/api/public/admin.applications.$id'
 import { Route as ApiPublicAdminBookingsIdRouteImport } from './routes/api/public/admin.bookings.$id'
+import { Route as ApiPublicAdminPackagesIdRouteImport } from './routes/api/public/admin.packages.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -75,6 +80,26 @@ const ApiPublicAdminBookingsRoute = ApiPublicAdminBookingsRouteImport.update({
   path: '/api/public/admin/bookings',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicAdminPackagesRoute = ApiPublicAdminPackagesRouteImport.update({
+  id: '/api/public/admin/packages',
+  path: '/api/public/admin/packages',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicAgentBookingsRoute = ApiPublicAgentBookingsRouteImport.update({
+  id: '/api/public/agent/bookings',
+  path: '/api/public/agent/bookings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicAgentDashboardRoute = ApiPublicAgentDashboardRouteImport.update({
+  id: '/api/public/agent/dashboard',
+  path: '/api/public/agent/dashboard',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicAgentPackagesRoute = ApiPublicAgentPackagesRouteImport.update({
+  id: '/api/public/agent/packages',
+  path: '/api/public/agent/packages',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicPackagesIdRoute = ApiPublicPackagesIdRouteImport.update({
   id: '/$id',
   path: '/$id',
@@ -92,6 +117,12 @@ const ApiPublicAdminBookingsIdRoute =
     path: '/$id',
     getParentRoute: () => ApiPublicAdminBookingsRoute,
   } as any)
+const ApiPublicAdminPackagesIdRoute =
+  ApiPublicAdminPackagesIdRouteImport.update({
+    id: '/$id',
+    path: '/$id',
+    getParentRoute: () => ApiPublicAdminPackagesRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -104,9 +135,14 @@ export interface FileRoutesByFullPath {
   '/api/public/version': typeof ApiPublicVersionRoute
   '/api/public/admin/applications': typeof ApiPublicAdminApplicationsRouteWithChildren
   '/api/public/admin/bookings': typeof ApiPublicAdminBookingsRouteWithChildren
+  '/api/public/admin/packages': typeof ApiPublicAdminPackagesRouteWithChildren
+  '/api/public/agent/bookings': typeof ApiPublicAgentBookingsRoute
+  '/api/public/agent/dashboard': typeof ApiPublicAgentDashboardRoute
+  '/api/public/agent/packages': typeof ApiPublicAgentPackagesRoute
   '/api/public/packages/$id': typeof ApiPublicPackagesIdRoute
   '/api/public/admin/applications/$id': typeof ApiPublicAdminApplicationsIdRoute
   '/api/public/admin/bookings/$id': typeof ApiPublicAdminBookingsIdRoute
+  '/api/public/admin/packages/$id': typeof ApiPublicAdminPackagesIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -119,9 +155,14 @@ export interface FileRoutesByTo {
   '/api/public/version': typeof ApiPublicVersionRoute
   '/api/public/admin/applications': typeof ApiPublicAdminApplicationsRouteWithChildren
   '/api/public/admin/bookings': typeof ApiPublicAdminBookingsRouteWithChildren
+  '/api/public/admin/packages': typeof ApiPublicAdminPackagesRouteWithChildren
+  '/api/public/agent/bookings': typeof ApiPublicAgentBookingsRoute
+  '/api/public/agent/dashboard': typeof ApiPublicAgentDashboardRoute
+  '/api/public/agent/packages': typeof ApiPublicAgentPackagesRoute
   '/api/public/packages/$id': typeof ApiPublicPackagesIdRoute
   '/api/public/admin/applications/$id': typeof ApiPublicAdminApplicationsIdRoute
   '/api/public/admin/bookings/$id': typeof ApiPublicAdminBookingsIdRoute
+  '/api/public/admin/packages/$id': typeof ApiPublicAdminPackagesIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -135,9 +176,14 @@ export interface FileRoutesById {
   '/api/public/version': typeof ApiPublicVersionRoute
   '/api/public/admin/applications': typeof ApiPublicAdminApplicationsRouteWithChildren
   '/api/public/admin/bookings': typeof ApiPublicAdminBookingsRouteWithChildren
+  '/api/public/admin/packages': typeof ApiPublicAdminPackagesRouteWithChildren
+  '/api/public/agent/bookings': typeof ApiPublicAgentBookingsRoute
+  '/api/public/agent/dashboard': typeof ApiPublicAgentDashboardRoute
+  '/api/public/agent/packages': typeof ApiPublicAgentPackagesRoute
   '/api/public/packages/$id': typeof ApiPublicPackagesIdRoute
   '/api/public/admin/applications/$id': typeof ApiPublicAdminApplicationsIdRoute
   '/api/public/admin/bookings/$id': typeof ApiPublicAdminBookingsIdRoute
+  '/api/public/admin/packages/$id': typeof ApiPublicAdminPackagesIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -152,9 +198,14 @@ export interface FileRouteTypes {
     | '/api/public/version'
     | '/api/public/admin/applications'
     | '/api/public/admin/bookings'
+    | '/api/public/admin/packages'
+    | '/api/public/agent/bookings'
+    | '/api/public/agent/dashboard'
+    | '/api/public/agent/packages'
     | '/api/public/packages/$id'
     | '/api/public/admin/applications/$id'
     | '/api/public/admin/bookings/$id'
+    | '/api/public/admin/packages/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -167,9 +218,14 @@ export interface FileRouteTypes {
     | '/api/public/version'
     | '/api/public/admin/applications'
     | '/api/public/admin/bookings'
+    | '/api/public/admin/packages'
+    | '/api/public/agent/bookings'
+    | '/api/public/agent/dashboard'
+    | '/api/public/agent/packages'
     | '/api/public/packages/$id'
     | '/api/public/admin/applications/$id'
     | '/api/public/admin/bookings/$id'
+    | '/api/public/admin/packages/$id'
   id:
     | '__root__'
     | '/'
@@ -182,9 +238,14 @@ export interface FileRouteTypes {
     | '/api/public/version'
     | '/api/public/admin/applications'
     | '/api/public/admin/bookings'
+    | '/api/public/admin/packages'
+    | '/api/public/agent/bookings'
+    | '/api/public/agent/dashboard'
+    | '/api/public/agent/packages'
     | '/api/public/packages/$id'
     | '/api/public/admin/applications/$id'
     | '/api/public/admin/bookings/$id'
+    | '/api/public/admin/packages/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -198,6 +259,10 @@ export interface RootRouteChildren {
   ApiPublicVersionRoute: typeof ApiPublicVersionRoute
   ApiPublicAdminApplicationsRoute: typeof ApiPublicAdminApplicationsRouteWithChildren
   ApiPublicAdminBookingsRoute: typeof ApiPublicAdminBookingsRouteWithChildren
+  ApiPublicAdminPackagesRoute: typeof ApiPublicAdminPackagesRouteWithChildren
+  ApiPublicAgentBookingsRoute: typeof ApiPublicAgentBookingsRoute
+  ApiPublicAgentDashboardRoute: typeof ApiPublicAgentDashboardRoute
+  ApiPublicAgentPackagesRoute: typeof ApiPublicAgentPackagesRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -272,6 +337,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicAdminBookingsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/admin/packages': {
+      id: '/api/public/admin/packages'
+      path: '/api/public/admin/packages'
+      fullPath: '/api/public/admin/packages'
+      preLoaderRoute: typeof ApiPublicAdminPackagesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/agent/bookings': {
+      id: '/api/public/agent/bookings'
+      path: '/api/public/agent/bookings'
+      fullPath: '/api/public/agent/bookings'
+      preLoaderRoute: typeof ApiPublicAgentBookingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/agent/dashboard': {
+      id: '/api/public/agent/dashboard'
+      path: '/api/public/agent/dashboard'
+      fullPath: '/api/public/agent/dashboard'
+      preLoaderRoute: typeof ApiPublicAgentDashboardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/agent/packages': {
+      id: '/api/public/agent/packages'
+      path: '/api/public/agent/packages'
+      fullPath: '/api/public/agent/packages'
+      preLoaderRoute: typeof ApiPublicAgentPackagesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/packages/$id': {
       id: '/api/public/packages/$id'
       path: '/$id'
@@ -292,6 +385,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/api/public/admin/bookings/$id'
       preLoaderRoute: typeof ApiPublicAdminBookingsIdRouteImport
       parentRoute: typeof ApiPublicAdminBookingsRoute
+    }
+    '/api/public/admin/packages/$id': {
+      id: '/api/public/admin/packages/$id'
+      path: '/$id'
+      fullPath: '/api/public/admin/packages/$id'
+      preLoaderRoute: typeof ApiPublicAdminPackagesIdRouteImport
+      parentRoute: typeof ApiPublicAdminPackagesRoute
     }
   }
 }
@@ -335,6 +435,20 @@ const ApiPublicAdminBookingsRouteWithChildren =
     ApiPublicAdminBookingsRouteChildren,
   )
 
+interface ApiPublicAdminPackagesRouteChildren {
+  ApiPublicAdminPackagesIdRoute: typeof ApiPublicAdminPackagesIdRoute
+}
+
+const ApiPublicAdminPackagesRouteChildren: ApiPublicAdminPackagesRouteChildren =
+  {
+    ApiPublicAdminPackagesIdRoute: ApiPublicAdminPackagesIdRoute,
+  }
+
+const ApiPublicAdminPackagesRouteWithChildren =
+  ApiPublicAdminPackagesRoute._addFileChildren(
+    ApiPublicAdminPackagesRouteChildren,
+  )
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ApiPublicAgentApplicationRoute: ApiPublicAgentApplicationRoute,
@@ -346,6 +460,10 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicVersionRoute: ApiPublicVersionRoute,
   ApiPublicAdminApplicationsRoute: ApiPublicAdminApplicationsRouteWithChildren,
   ApiPublicAdminBookingsRoute: ApiPublicAdminBookingsRouteWithChildren,
+  ApiPublicAdminPackagesRoute: ApiPublicAdminPackagesRouteWithChildren,
+  ApiPublicAgentBookingsRoute: ApiPublicAgentBookingsRoute,
+  ApiPublicAgentDashboardRoute: ApiPublicAgentDashboardRoute,
+  ApiPublicAgentPackagesRoute: ApiPublicAgentPackagesRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

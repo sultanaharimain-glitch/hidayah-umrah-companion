@@ -115,6 +115,8 @@ export default function RootLayout() {
                       <Stack.Screen name="daftar-mitra" options={pushed("Daftar Mitra")} />
                       <Stack.Screen name="notifikasi" options={pushed("Notifikasi")} />
                       <Stack.Screen name="tim" options={pushed("Panel Tim")} />
+                      <Stack.Screen name="agen" options={pushed("Dasbor Agen")} />
+                      <Stack.Screen name="agen-daftar" options={pushed("Daftarkan Jamaah")} />
                       <Stack.Screen name="privacy-policy" options={pushed("Kebijakan Privasi")} />
                     </Stack>
                   </LovableApiGate>

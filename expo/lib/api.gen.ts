@@ -40,6 +40,19 @@ export function adminListBookings(): Promise<AdminListBookingsOutput> {
   return api.get<AdminListBookingsOutput>(`/api/public/admin/bookings`);
 }
 
+export interface AdminListPackageCommissionsOutput {
+  packages: {
+    id: string;
+    name: string;
+    tier: string;
+    departureDate: string;
+    commissionIdr: number;
+  }[];
+}
+export function adminListPackageCommissions(): Promise<AdminListPackageCommissionsOutput> {
+  return api.get<AdminListPackageCommissionsOutput>(`/api/public/admin/packages`);
+}
+
 export interface AdminReviewApplicationInput {
   id: string;
   decision: "approved" | "rejected";
@@ -57,6 +70,22 @@ export interface AdminReviewApplicationOutput {
 export function adminReviewApplication(input: AdminReviewApplicationInput): Promise<AdminReviewApplicationOutput> {
   const { id, ...rest } = input;
   return api.patch<AdminReviewApplicationOutput>(`/api/public/admin/applications/${encodeURIComponent(String(id))}`, rest);
+}
+
+export interface AdminSetPackageCommissionInput {
+  id: string;
+  commissionIdr: number;
+}
+export interface AdminSetPackageCommissionOutput {
+  id: string;
+  name: string;
+  tier: string;
+  departureDate: string;
+  commissionIdr: number;
+}
+export function adminSetPackageCommission(input: AdminSetPackageCommissionInput): Promise<AdminSetPackageCommissionOutput> {
+  const { id, ...rest } = input;
+  return api.patch<AdminSetPackageCommissionOutput>(`/api/public/admin/packages/${encodeURIComponent(String(id))}`, rest);
 }
 
 export interface AdminUpdateBookingInput {
@@ -78,6 +107,31 @@ export interface AdminUpdateBookingOutput {
 export function adminUpdateBooking(input: AdminUpdateBookingInput): Promise<AdminUpdateBookingOutput> {
   const { id, ...rest } = input;
   return api.patch<AdminUpdateBookingOutput>(`/api/public/admin/bookings/${encodeURIComponent(String(id))}`, rest);
+}
+
+export interface AgentCreateBookingInput {
+  packageId: string;
+  pax: number;
+  contactName: string;
+  contactPhone: string;
+  note?: string;
+}
+export interface AgentCreateBookingOutput {
+  id: string;
+  packageId: string;
+  packageName: string;
+  departureDate: string;
+  pax: number;
+  contactName: string;
+  contactPhone: string;
+  note: string;
+  status: string;
+  createdAt: string;
+  commissionIdr: number;
+  commissionEarned: boolean;
+}
+export function agentCreateBooking(input: AgentCreateBookingInput): Promise<AgentCreateBookingOutput> {
+  return api.post<AgentCreateBookingOutput>(`/api/public/agent/bookings`, input);
 }
 
 export interface AskAssistantInput {
@@ -120,6 +174,20 @@ export function createBooking(input: CreateBookingInput): Promise<CreateBookingO
   return api.post<CreateBookingOutput>(`/api/public/bookings`, input);
 }
 
+export interface GetAgentDashboardOutput {
+  commissionEarnedIdr: number;
+  commissionPendingIdr: number;
+  jamaahTotal: number;
+  jamaahThisMonth: number;
+  jamaahWaiting: number;
+  jamaahConfirmed: number;
+  jamaahDeparted: number;
+  jamaahCancelled: number;
+}
+export function getAgentDashboard(): Promise<GetAgentDashboardOutput> {
+  return api.get<GetAgentDashboardOutput>(`/api/public/agent/dashboard`);
+}
+
 export interface GetMeOutput {
   status: string;
   roles: string[];
@@ -151,6 +219,47 @@ export interface GetPackageOutput {
 export function getPackage(input: GetPackageInput): Promise<GetPackageOutput> {
   const { id, ...rest } = input;
   return api.get<GetPackageOutput>(`/api/public/packages/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
+}
+
+export interface ListAgentBookingsOutput {
+  bookings: {
+    id: string;
+    packageId: string;
+    packageName: string;
+    departureDate: string;
+    pax: number;
+    contactName: string;
+    contactPhone: string;
+    note: string;
+    status: string;
+    createdAt: string;
+    commissionIdr: number;
+    commissionEarned: boolean;
+  }[];
+}
+export function listAgentBookings(): Promise<ListAgentBookingsOutput> {
+  return api.get<ListAgentBookingsOutput>(`/api/public/agent/bookings`);
+}
+
+export interface ListAgentPackagesOutput {
+  packages: {
+    id: string;
+    name: string;
+    tier: string;
+    summary: string;
+    priceIdr: number;
+    durationDays: number;
+    departureDate: string;
+    airline: string;
+    hotelMakkah: string;
+    hotelMadinah: string;
+    seatsLeft: number;
+    highlights: string[];
+    commissionIdr: number;
+  }[];
+}
+export function listAgentPackages(): Promise<ListAgentPackagesOutput> {
+  return api.get<ListAgentPackagesOutput>(`/api/public/agent/packages`);
 }
 
 export interface ListMyBookingsOutput {

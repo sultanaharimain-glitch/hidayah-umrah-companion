@@ -37,3 +37,9 @@ export const ROLE_LABEL: Record<string, string> = {
 };
 
 export const OFFICE = { name: "Kantor Pusat Karin Hidayah Tour", city: "Jakarta, Indonesia", whatsapp: "6281234567800", phone: "+62 812-3456-7800" };
+
+/** "0812-3456 7800" → "https://wa.me/6281234567800"; nomor berawalan 0 dianggap nomor Indonesia. */
+export function whatsappLink(phone: string): string {
+  const digits = phone.replace(/\D/g, "");
+  return `https://wa.me/${digits.startsWith("0") ? `62${digits.slice(1)}` : digits}`;
+}

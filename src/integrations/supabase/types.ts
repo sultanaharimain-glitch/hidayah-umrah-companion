@@ -16,6 +16,7 @@ export type Database = {
     Tables: {
       agent_applications: {
         Row: {
+          agent_code: string | null
           city: string
           created_at: string
           experience: string
@@ -29,6 +30,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          agent_code?: string | null
           city: string
           created_at?: string
           experience?: string
@@ -41,6 +43,7 @@ export type Database = {
           user_id?: string
         }
         Update: {
+          agent_code?: string | null
           city?: string
           created_at?: string
           experience?: string
@@ -56,6 +59,7 @@ export type Database = {
       }
       bookings: {
         Row: {
+          agent_id: string | null
           contact_name: string
           contact_phone: string
           created_at: string
@@ -69,6 +73,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          agent_id?: string | null
           contact_name: string
           contact_phone: string
           created_at?: string
@@ -81,6 +86,7 @@ export type Database = {
           user_id?: string
         }
         Update: {
+          agent_id?: string | null
           contact_name?: string
           contact_phone?: string
           created_at?: string
@@ -129,6 +135,33 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      package_commissions: {
+        Row: {
+          commission_idr: number
+          package_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          commission_idr?: number
+          package_id: string
+          updated_at?: string
+        }
+        Update: {
+          commission_idr?: number
+          package_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "package_commissions_package_id_fkey"
+            columns: ["package_id"]
+            isOneToOne: true
+            referencedRelation: "packages"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       packages: {
         Row: {
@@ -240,6 +273,16 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      agent_booking_summary: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          bookings: number
+          commission_idr: number
+          month: string
+          pax: number
+          status: string
+        }[]
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]

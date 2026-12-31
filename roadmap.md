@@ -5,10 +5,11 @@
 - Pendaftaran paket: jamaah diarahkan ke kantor pusat untuk pembayaran, admin mengonfirmasi
 - Pendaftaran mitra/agen/tour leader/muthowif dengan persetujuan admin
 - Notifikasi di dalam aplikasi
+- Dasbor agen: kode agen, daftar jamaah, performa, komisi per paket (nominal diisi admin di Panel Tim)
 
 ## Berikutnya
 - Konsultasi langsung (chat) dengan tim perusahaan
-- Dasbor agen: daftar jamaah, performa, komisi
+- Pencatatan pembayaran komisi ke agen (sudah dibayar / belum)
 - Fitur jamaah: dokumen, jadwal perjalanan, pra-keberangkatan sampai kepulangan; benefit alumni
 - Fitur tour leader dan muthowif
 - Simulasi ibadah umrah, Sejarah Kebudayaan Islam, Halal Haram Meter

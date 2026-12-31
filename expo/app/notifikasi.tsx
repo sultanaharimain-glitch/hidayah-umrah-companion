@@ -12,12 +12,27 @@ import { useLoad } from "@/lib/use-load";
 
 export default function Notifikasi() {
   const session = useLovableSession();
-  const notices = useLoad(listNotifications, session.status === "signedIn");
+  const signedIn = session.status === "signedIn";
+  const notices = useLoad(listNotifications, signedIn);
   const hasUnread = notices.data?.notifications.some((n) => !n.read) ?? false;
 
   useEffect(() => {
-    if (hasUnread) void markNotificationsRead().catch(() => undefined);
-  }, [hasUnread]);
+    if (!signedIn || !hasUnread || !notices.data) return;
+    let live = true;
+    const current = notices.data;
+    markNotificationsRead()
+      .then(() => {
+        if (live) {
+          notices.set({
+            notifications: current.notifications.map((item) => ({ ...item, read: true })),
+          });
+        }
+      })
+      .catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, [hasUnread, notices.data, notices.set, signedIn]);
 
   return (
     <FlatList
@@ -42,7 +57,9 @@ export default function Notifikasi() {
       )}
       ListEmptyComponent={
         <View className="items-start gap-stack p-margin">
-          {notices.failed ? (
+          {!signedIn ? (
+            <Text variant="caption">Masuk ke akun Anda untuk melihat kabar pendaftaran dan perjalanan.</Text>
+          ) : notices.failed ? (
             <>
               <Text>Notifikasi belum dapat dimuat.</Text>
               <Button variant="tinted" onPress={notices.reload}>

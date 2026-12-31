@@ -33,6 +33,12 @@
     "android": {
       "package": "app.p5be400fadefa43d5a37180eb408c1f99",
       "versionCode": 3
+    },
+    "owner": "appkarinhidayahs-team",
+    "extra": {
+      "eas": {
+        "projectId": "871f5f1c-dc72-4e86-ae44-dcffae7b0da4"
+      }
     }
   }
 }

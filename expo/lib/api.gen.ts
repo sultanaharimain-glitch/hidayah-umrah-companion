@@ -72,6 +72,18 @@ export function adminReviewApplication(input: AdminReviewApplicationInput): Prom
   return api.patch<AdminReviewApplicationOutput>(`/api/public/admin/applications/${encodeURIComponent(String(id))}`, rest);
 }
 
+export interface AdminSendAnnouncementInput {
+  packageId: string;
+  title: string;
+  body: string;
+}
+export interface AdminSendAnnouncementOutput {
+  recipients: number;
+}
+export function adminSendAnnouncement(input: AdminSendAnnouncementInput): Promise<AdminSendAnnouncementOutput> {
+  return api.post<AdminSendAnnouncementOutput>(`/api/public/admin/announcements`, input);
+}
+
 export interface AdminSetPackageCommissionInput {
   id: string;
   commissionIdr: number;

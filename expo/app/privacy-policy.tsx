@@ -12,7 +12,7 @@ const SECTIONS: { title: string; body: string }[] = [
   },
   {
     title: "Penggunaan data",
-    body: "Data dipakai untuk memproses pendaftaran umrah, menghubungi Anda terkait perjalanan, memverifikasi pendaftaran mitra, dan mengirim notifikasi di aplikasi. Kami tidak menjual data Anda.",
+    body: "Data dipakai untuk memproses pendaftaran umrah, menghubungi Anda terkait perjalanan, memverifikasi pendaftaran mitra, dan mengirim notifikasi di aplikasi. Pengingat keberangkatan dijadwalkan di ponsel Anda sendiri dari pendaftaran yang sudah terkonfirmasi. Kami tidak menjual data Anda.",
   },
   {
     title: "Asisten AI",

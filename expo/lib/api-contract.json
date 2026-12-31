@@ -268,6 +268,52 @@
       }
     },
     {
+      "name": "adminSendAnnouncement",
+      "method": "POST",
+      "path": "/api/public/admin/announcements",
+      "file": "src/routes/api/public/admin.announcements.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "packageId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 80
+          },
+          "body": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "packageId",
+          "title",
+          "body"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "recipients": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "recipients"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "adminSetPackageCommission",
       "method": "PATCH",
       "path": "/api/public/admin/packages/$id",
@@ -1343,8 +1389,9 @@
     "expo/lib/lovable-api-version.ts": "sha256:bbc28bb4d07a1e7199dd69f190bbfaac8cdd318c897aebaf1647153f5536ce16",
     "src/lib/api-auth.server.ts": "sha256:c12e6943f3a7e396340aff50f630e1f78ec789352ce58ed69c778f0b11e953cc",
     "src/lib/api-route.ts": "sha256:fabfcda897ac0e5479e85ec6c8ea0939a3d89058eb8966cede6b41ce746247c0",
-    "src/lib/api-schemas/karin.ts": "sha256:affd2192d96585633f7640fa650cddd8926d89230407ae6c7f4932ca0588c0a0",
+    "src/lib/api-schemas/karin.ts": "sha256:76be924a5ed12bd4189b6c9a2ac52db20fe80b009668247953023a10e70b7a5a",
     "src/lib/lovable-auth-api.server.ts": "sha256:92d7408c5a1a0e892a20fc3be86eef3c4464d7ece2e9a70d8e58cb61f926f80b",
+    "src/routes/api/public/admin.announcements.ts": "sha256:c37e5c38339f80b9c94c3b5232d20916564d3e015c34d75918380b762a237e9d",
     "src/routes/api/public/admin.applications.$id.ts": "sha256:1ad40eb07717f7ad3ea5b76d65317b546a7d9d34b137692000d835df58503273",
     "src/routes/api/public/admin.applications.ts": "sha256:993baac706aafb2ec736e6e8bac9a21f0e0456c493e0e656b355bb2bbff716db",
     "src/routes/api/public/admin.bookings.$id.ts": "sha256:2934f625e3be1f2cd9655a11b01a961bd4c2b06551c13a748228f7d48be8e0eb",

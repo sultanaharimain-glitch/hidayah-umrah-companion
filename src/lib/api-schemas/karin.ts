@@ -224,3 +224,8 @@ export function summarizeAgent(rows: AgentSummaryRow[], currentMonth: string) {
   }
   return out;
 }
+
+/** Penerima kabar dari tim: akun dengan pendaftaran terkonfirmasi atau sedang berangkat di paket itu, tiap akun sekali. */
+export function announcementRecipients(rows: { user_id: string; status: string }[]): string[] {
+  return [...new Set(rows.filter((r) => r.status === "confirmed" || r.status === "departed").map((r) => r.user_id))];
+}

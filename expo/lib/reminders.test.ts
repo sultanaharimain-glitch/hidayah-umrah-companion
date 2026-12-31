@@ -1,0 +1,24 @@
+import { expect, test } from "bun:test";
+
+import { departureReminders } from "./reminders";
+
+const booking = (status: string) => ({ id: "b1", packageName: "Umrah Reguler 9 Hari", departureDate: "2027-02-14", status });
+
+test("pendaftaran terkonfirmasi diingatkan 30, 7, 3, 1 hari sebelum dan di hari berangkat", () => {
+  const list = departureReminders([booking("confirmed")], new Date(2027, 0, 1, 9));
+  expect(list.map((r) => r.id)).toEqual(["b1-h30", "b1-h7", "b1-h3", "b1-h1", "b1-h0"]);
+  expect(list[0]!.at).toEqual(new Date(2027, 0, 15, 8));
+  expect(list[3]!.at).toEqual(new Date(2027, 1, 13, 8));
+  expect(list[4]!.at).toEqual(new Date(2027, 1, 14, 6));
+});
+
+test("pengingat yang waktunya sudah lewat tidak dibuat", () => {
+  const list = departureReminders([booking("confirmed")], new Date(2027, 1, 10, 12));
+  expect(list.map((r) => r.id)).toEqual(["b1-h3", "b1-h1", "b1-h0"]);
+});
+
+test("pendaftaran yang belum terkonfirmasi, batal atau sudah berangkat tidak diingatkan", () => {
+  for (const status of ["pending", "cancelled", "departed", "completed"]) {
+    expect(departureReminders([booking(status)], new Date(2027, 0, 1))).toEqual([]);
+  }
+});

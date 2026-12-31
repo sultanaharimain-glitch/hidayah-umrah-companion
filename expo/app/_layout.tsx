@@ -10,6 +10,7 @@ import { useLayoutEffect } from "react";
 import { Platform } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
+import { DepartureReminders } from "../components/DepartureReminders";
 import { LovableApiGate } from "../components/lovable-api-gate";
 import { LovablePreviewErrorReporter } from "../components/lovable-preview-error-reporter";
 import { isEmbeddedWeb, LovablePreviewSafeArea } from "../components/lovable-preview-safe-area";
@@ -115,10 +116,12 @@ export default function RootLayout() {
                       <Stack.Screen name="daftar-mitra" options={pushed("Daftar Mitra")} />
                       <Stack.Screen name="notifikasi" options={pushed("Notifikasi")} />
                       <Stack.Screen name="tim" options={pushed("Panel Tim")} />
+                      <Stack.Screen name="tim-kabar" options={pushed("Kirim Kabar")} />
                       <Stack.Screen name="agen" options={pushed("Dasbor Agen")} />
                       <Stack.Screen name="agen-daftar" options={pushed("Daftarkan Jamaah")} />
                       <Stack.Screen name="privacy-policy" options={pushed("Kebijakan Privasi")} />
                     </Stack>
+                    <DepartureReminders />
                   </LovableApiGate>
                 </ExpandHost>
                 <ToastHost />

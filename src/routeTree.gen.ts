@@ -17,6 +17,7 @@ import { Route as ApiPublicMeRouteImport } from './routes/api/public/me'
 import { Route as ApiPublicNotificationsRouteImport } from './routes/api/public/notifications'
 import { Route as ApiPublicPackagesRouteImport } from './routes/api/public/packages'
 import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
+import { Route as ApiPublicAdminAnnouncementsRouteImport } from './routes/api/public/admin.announcements'
 import { Route as ApiPublicAdminApplicationsRouteImport } from './routes/api/public/admin.applications'
 import { Route as ApiPublicAdminBookingsRouteImport } from './routes/api/public/admin.bookings'
 import { Route as ApiPublicAdminPackagesRouteImport } from './routes/api/public/admin.packages'
@@ -69,6 +70,12 @@ const ApiPublicVersionRoute = ApiPublicVersionRouteImport.update({
   path: '/api/public/version',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicAdminAnnouncementsRoute =
+  ApiPublicAdminAnnouncementsRouteImport.update({
+    id: '/api/public/admin/announcements',
+    path: '/api/public/admin/announcements',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicAdminApplicationsRoute =
   ApiPublicAdminApplicationsRouteImport.update({
     id: '/api/public/admin/applications',
@@ -133,6 +140,7 @@ export interface FileRoutesByFullPath {
   '/api/public/notifications': typeof ApiPublicNotificationsRoute
   '/api/public/packages': typeof ApiPublicPackagesRouteWithChildren
   '/api/public/version': typeof ApiPublicVersionRoute
+  '/api/public/admin/announcements': typeof ApiPublicAdminAnnouncementsRoute
   '/api/public/admin/applications': typeof ApiPublicAdminApplicationsRouteWithChildren
   '/api/public/admin/bookings': typeof ApiPublicAdminBookingsRouteWithChildren
   '/api/public/admin/packages': typeof ApiPublicAdminPackagesRouteWithChildren
@@ -153,6 +161,7 @@ export interface FileRoutesByTo {
   '/api/public/notifications': typeof ApiPublicNotificationsRoute
   '/api/public/packages': typeof ApiPublicPackagesRouteWithChildren
   '/api/public/version': typeof ApiPublicVersionRoute
+  '/api/public/admin/announcements': typeof ApiPublicAdminAnnouncementsRoute
   '/api/public/admin/applications': typeof ApiPublicAdminApplicationsRouteWithChildren
   '/api/public/admin/bookings': typeof ApiPublicAdminBookingsRouteWithChildren
   '/api/public/admin/packages': typeof ApiPublicAdminPackagesRouteWithChildren
@@ -174,6 +183,7 @@ export interface FileRoutesById {
   '/api/public/notifications': typeof ApiPublicNotificationsRoute
   '/api/public/packages': typeof ApiPublicPackagesRouteWithChildren
   '/api/public/version': typeof ApiPublicVersionRoute
+  '/api/public/admin/announcements': typeof ApiPublicAdminAnnouncementsRoute
   '/api/public/admin/applications': typeof ApiPublicAdminApplicationsRouteWithChildren
   '/api/public/admin/bookings': typeof ApiPublicAdminBookingsRouteWithChildren
   '/api/public/admin/packages': typeof ApiPublicAdminPackagesRouteWithChildren
@@ -196,6 +206,7 @@ export interface FileRouteTypes {
     | '/api/public/notifications'
     | '/api/public/packages'
     | '/api/public/version'
+    | '/api/public/admin/announcements'
     | '/api/public/admin/applications'
     | '/api/public/admin/bookings'
     | '/api/public/admin/packages'
@@ -216,6 +227,7 @@ export interface FileRouteTypes {
     | '/api/public/notifications'
     | '/api/public/packages'
     | '/api/public/version'
+    | '/api/public/admin/announcements'
     | '/api/public/admin/applications'
     | '/api/public/admin/bookings'
     | '/api/public/admin/packages'
@@ -236,6 +248,7 @@ export interface FileRouteTypes {
     | '/api/public/notifications'
     | '/api/public/packages'
     | '/api/public/version'
+    | '/api/public/admin/announcements'
     | '/api/public/admin/applications'
     | '/api/public/admin/bookings'
     | '/api/public/admin/packages'
@@ -257,6 +270,7 @@ export interface RootRouteChildren {
   ApiPublicNotificationsRoute: typeof ApiPublicNotificationsRoute
   ApiPublicPackagesRoute: typeof ApiPublicPackagesRouteWithChildren
   ApiPublicVersionRoute: typeof ApiPublicVersionRoute
+  ApiPublicAdminAnnouncementsRoute: typeof ApiPublicAdminAnnouncementsRoute
   ApiPublicAdminApplicationsRoute: typeof ApiPublicAdminApplicationsRouteWithChildren
   ApiPublicAdminBookingsRoute: typeof ApiPublicAdminBookingsRouteWithChildren
   ApiPublicAdminPackagesRoute: typeof ApiPublicAdminPackagesRouteWithChildren
@@ -321,6 +335,13 @@ declare module '@tanstack/react-router' {
       path: '/api/public/version'
       fullPath: '/api/public/version'
       preLoaderRoute: typeof ApiPublicVersionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/admin/announcements': {
+      id: '/api/public/admin/announcements'
+      path: '/api/public/admin/announcements'
+      fullPath: '/api/public/admin/announcements'
+      preLoaderRoute: typeof ApiPublicAdminAnnouncementsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/admin/applications': {
@@ -458,6 +479,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicNotificationsRoute: ApiPublicNotificationsRoute,
   ApiPublicPackagesRoute: ApiPublicPackagesRouteWithChildren,
   ApiPublicVersionRoute: ApiPublicVersionRoute,
+  ApiPublicAdminAnnouncementsRoute: ApiPublicAdminAnnouncementsRoute,
   ApiPublicAdminApplicationsRoute: ApiPublicAdminApplicationsRouteWithChildren,
   ApiPublicAdminBookingsRoute: ApiPublicAdminBookingsRouteWithChildren,
   ApiPublicAdminPackagesRoute: ApiPublicAdminPackagesRouteWithChildren,

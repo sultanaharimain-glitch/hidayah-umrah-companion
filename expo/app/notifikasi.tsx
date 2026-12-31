@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { FlatList, View } from "react-native";
 
+import { ReminderStatus } from "@/components/ReminderStatus";
 import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
 import { listNotifications, markNotificationsRead } from "@/lib/api.gen";
@@ -27,6 +28,7 @@ export default function Notifikasi() {
       refreshing={notices.loading && notices.data !== null}
       onRefresh={notices.reload}
       contentContainerStyle={[readable, { paddingVertical: 8 }]}
+      ListHeaderComponent={<ReminderStatus />}
       renderItem={({ item, index }) => (
         <View className="px-margin">
           <View className={`py-item ${index === (notices.data?.notifications.length ?? 0) - 1 ? "" : "border-b-hairline border-border"}`}>

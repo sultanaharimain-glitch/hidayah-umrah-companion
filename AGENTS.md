@@ -52,3 +52,4 @@ Common findings:
 - Roles live in `public.user_roles` (`has_role`, `is_team`); jamaah status (calon/jamaah/alumni) is derived from booking statuses, never stored, so it cannot drift from the bookings.
 - Agent commission is derived, never stored on bookings: per-jamaah amount per package in `public.package_commissions` × pax, by booking status (`commissionState`); a booking belongs to an agent only via `bookings.agent_id`, set when the agent registers it.
 - Prayer times and qibla are computed on the phone (`expo/lib/prayer.ts`, `adhan`), so they work offline and need no location permission.
+- Departure reminders are local notifications scheduled on the phone from the user's confirmed bookings (`expo/lib/reminders.ts`, kinds in `expo/lib/notices.ts`), so they need no push service and fire offline; team announcements are rows in `public.notifications`.

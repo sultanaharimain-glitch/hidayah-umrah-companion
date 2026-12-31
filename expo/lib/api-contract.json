@@ -1355,7 +1355,7 @@
     "src/routes/api/public/agent.bookings.ts": "sha256:aa3c0ce19245bef0320ae883908df0bbeb12e9167429cb08f3fe56f78a44a252",
     "src/routes/api/public/agent.dashboard.ts": "sha256:f7f042f734cfefcbc44980158f08ebee69c149111a9f548bc8a7e9473764343b",
     "src/routes/api/public/agent.packages.ts": "sha256:2e28dcaba25c7efd163825d5607cddea2da4499a650f113f5cb77ec3fd894bdf",
-    "src/routes/api/public/assistant.ts": "sha256:623a1943f65d1b212b9ce12c891425b67b79f9486aaa1a2c174cff436d58a3ae",
+    "src/routes/api/public/assistant.ts": "sha256:ecbeb57c49be2fcc6e2cb6a34a4f4c6b74ab466ec364fa7c7d8750644ddfd03b",
     "src/routes/api/public/bookings.ts": "sha256:b8ef34f82be607dcd93fcc53c0fd1de0b3f16dd772ea718c1b3ebbc7e6eecf01",
     "src/routes/api/public/me.ts": "sha256:d95e56f648b47c3cd21a8f6ebf1e7a8761301fe7a11a0ca4661d7a5a1c75b860",
     "src/routes/api/public/notifications.ts": "sha256:b8a05f8fd5ddb38d4e933bcb3fb529f4be7c704e3c396a90533cf8f23d72f722",

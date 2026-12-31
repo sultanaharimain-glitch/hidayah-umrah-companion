@@ -22,7 +22,7 @@ test("pengingat yang waktunya sudah lewat tidak dibuat", () => {
   expect(list.map((r) => r.id)).toEqual(["b1-h3", "b1-h1", "b1-h0"]);
 });
 
-test("pendaftaran yang belum terkonfirmasi, batal atau sudah berangkat tidak diingatkan", () => {
+test("tanggal keberangkatan tidak valid diabaikan", () => {\n  for (const departureDate of ["2027-02-31", "2027-13-01", "2027-00-10", "14-02-2027"]) {\n    expect(departureReminders([{ ...booking("confirmed"), departureDate }], new Date(2027, 0, 1))).toEqual([]);\n  }\n});\n\ntest("pendaftaran yang belum terkonfirmasi, batal atau sudah berangkat tidak diingatkan", () => {
   for (const status of ["pending", "cancelled", "departed", "completed"]) {
     expect(departureReminders([booking(status)], new Date(2027, 0, 1))).toEqual([]);
   }

@@ -1,10 +1,19 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useCallback, useEffect, useState } from "react";
+import type { Session } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 
+type Trip = { id: string; name: string; departure_date: string; return_date?: string | null; status?: string };
+type Passenger = { id: string; trip_id: string; full_name: string; phone?: string | null; group_code?: string; passenger_no?: string | null };
+type Luggage = { id: string; trip_id: string; passenger_id: string; tag_code: string; description?: string | null; status: string };
+type Flight = { id: string; trip_id: string; direction: string; flight_number?: string | null };
+type Boarding = { id: string; passenger_id: string; flight_segment_id?: string; seat_no?: string | null; checkin_status: string; boarding_status: string };
+type Checklist = { id: string; passenger_id: string; label: string; category: string; status: string };
+type LocationUpdate = { passenger_id: string; latitude: number; longitude: number; updated_at: string };
+type LocationShare = { id: string; user_id: string; revoked_at?: string | null };
 type Snapshot = {
-  trips: any[]; passengers: any[]; luggage: any[]; flights: any[];
-  boarding: any[]; checklist: any[]; locations: any[]; shares: any[];
+  trips: Trip[]; passengers: Passenger[]; luggage: Luggage[]; flights: Flight[];
+  boarding: Boarding[]; checklist: Checklist[]; locations: LocationUpdate[]; shares: LocationShare[];
 };
 const empty: Snapshot = { trips: [], passengers: [], luggage: [], flights: [], boarding: [], checklist: [], locations: [], shares: [] };
 
@@ -13,7 +22,7 @@ export const Route = createFileRoute("/operasional")({ component: OperationsPage
 function OperationsPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [session, setSession] = useState<any>(null);
+  const [session, setSession] = useState<Session | null>(null);
   const [snapshot, setSnapshot] = useState<Snapshot>(empty);
   const [tripName, setTripName] = useState("");
   const [passengerName, setPassengerName] = useState("");
@@ -31,7 +40,7 @@ function OperationsPage() {
   const [tab, setTab] = useState("ringkasan");
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => setSession(data.session));
+    void supabase.auth.getSession().then(({ data }) => setSession(data.session));
     const { data } = supabase.auth.onAuthStateChange((_event, value) => setSession(value));
     return () => data.subscription.unsubscribe();
   }, []);

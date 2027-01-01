@@ -32,6 +32,7 @@ export const ROLE_LABEL: Record<string, string> = {
   admin: "Admin",
   staff: "Tim Perusahaan",
   agent: "Agen / Mitra",
+  jamaah: "Jamaah",
   tour_leader: "Tour Leader",
   muthowif: "Muthowif",
 };

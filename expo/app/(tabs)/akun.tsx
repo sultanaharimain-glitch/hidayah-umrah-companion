@@ -1,8 +1,7 @@
 import { Image } from "expo-image";
 import { router } from "expo-router";
-import * as WebBrowser from "expo-web-browser";
-import { useEffect, useState } from "react";
-import { ScrollView, View } from "react-native";
+import { useState } from "react";
+import { ScrollView, TextInput, View } from "react-native";
 
 import { Heading } from "@/components/Heading";
 import { Row } from "@/components/Row";
@@ -12,35 +11,28 @@ import { getMe, listMyBookings } from "@/lib/api.gen";
 import { authMessage } from "@/lib/auth-message";
 import { BOOKING_STATUS, dateLong, JAMAAH_STATUS, ROLE_LABEL } from "@/lib/format";
 import { readable } from "@/lib/layout";
-import { signIn, signOut, signUp, useLovableSession } from "@/lib/lovable-auth-phone";
+import { signIn, signOut, signUp, useSupabaseSession } from "@/lib/supabase-auth";
 import { useTabPadding } from "@/lib/screen";
 import { useLoad } from "@/lib/use-load";
-
-const ISSUER = (process.env.EXPO_PUBLIC_LOVABLE_AUTH_ISSUER ?? "").replace(/\/+$/, "");
 
 const APPLICATION_STATUS: Record<string, string> = { pending: "Menunggu verifikasi tim", approved: "Disetujui", rejected: "Belum disetujui" };
 
 export default function Akun() {
   const pad = useTabPadding();
-  const session = useLovableSession();
+  const session = useSupabaseSession();
   const signedIn = session.status === "signedIn";
   const me = useLoad(getMe, signedIn);
   const bookings = useLoad(listMyBookings, signedIn);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
-  const [accountURL, setAccountURL] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (!ISSUER) return;
-    fetch(`${ISSUER}/.well-known/openid-configuration`)
-      .then((response) => response.json())
-      .then((discovery: { account_endpoint?: unknown }) => setAccountURL(typeof discovery.account_endpoint === "string" ? discovery.account_endpoint : null))
-      .catch(() => setAccountURL(null));
-  }, []);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [notice, setNotice] = useState<string | null>(null);
 
   function run(action: () => Promise<unknown>) {
     setBusy(true);
     setError(null);
+    setNotice(null);
     action()
       .catch((caught) => setError(caught))
       .finally(() => setBusy(false));
@@ -58,16 +50,19 @@ export default function Akun() {
             Karin Hidayah Tour
           </Heading>
           <Text variant="caption" className="mt-stack text-center">
-            Masuk untuk mendaftar paket, memantau perjalanan, dan bertanya kepada asisten. Bisa dengan email atau akun Google.
+            Masuk menggunakan email dan kata sandi untuk mendaftar paket dan memantau perjalanan.
           </Text>
         </View>
         <View className="mt-group gap-item px-margin">
-          <Button disabled={busy || session.status === "loading"} onPress={() => run(signIn)}>
+          <TextInput autoCapitalize="none" autoComplete="email" keyboardType="email-address" placeholder="Alamat email" placeholderTextColor="#888888" value={email} onChangeText={setEmail} className="rounded-xl border border-border bg-background px-4 py-3 text-foreground" />
+          <TextInput autoCapitalize="none" autoComplete="password" placeholder="Kata sandi (minimal 8 karakter)" placeholderTextColor="#888888" secureTextEntry value={password} onChangeText={setPassword} className="rounded-xl border border-border bg-background px-4 py-3 text-foreground" />
+          <Button disabled={busy || session.status === "loading" || !email.trim() || !password} onPress={() => run(() => signIn(email, password))}>
             Masuk
           </Button>
-          <Button variant="tinted" disabled={busy || session.status === "loading"} onPress={() => run(signUp)}>
+          <Button variant="tinted" disabled={busy || session.status === "loading" || !email.trim() || password.length < 8} onPress={() => run(async () => { const needsConfirmation = await signUp(email, password); setNotice(needsConfirmation ? "Akun dibuat. Silakan verifikasi melalui tautan yang dikirim ke email Anda, lalu masuk." : "Akun berhasil dibuat."); })}>
             Buat akun baru
           </Button>
+          {notice ? <Text className="text-center text-foreground">{notice}</Text> : null}
           {shownError ? <Text className="text-center text-destructive">{authMessage(shownError)}</Text> : null}
         </View>
         <View className="mt-group">
@@ -155,7 +150,6 @@ export default function Akun() {
         {roles.includes("agent") ? <Row icon="chart.bar" title="Dasbor Agen" detail="Jamaah, performa dan komisi Anda" onPress={() => router.push("/agen")} /> : null}
         {isTeam ? <Row icon="checklist" title="Panel Tim" detail="Konfirmasi pendaftaran, verifikasi mitra dan komisi paket" onPress={() => router.push("/tim")} /> : null}
         {isTeam ? <Row icon="paperplane" title="Kirim Kabar" detail="Pengumuman untuk jamaah satu rombongan" onPress={() => router.push("/tim-kabar")} /> : null}
-        {accountURL ? <Row icon="gearshape" title="Kelola akun" detail="Ubah data masuk atau hapus akun" onPress={() => void WebBrowser.openBrowserAsync(accountURL)} /> : null}
         <Row icon="lock" title="Kebijakan Privasi" onPress={() => router.push("/privacy-policy")} last />
       </View>
 

@@ -272,7 +272,7 @@ create policy location_shares_update_self on public.location_shares
 for update to authenticated using (user_id = (select auth.uid()))
 with check (
   user_id = (select auth.uid())
-  and exists (select 1 from public.trip_passengers p where p.id = location_updates.passenger_id and p.trip_id = location_updates.trip_id and p.user_id = (select auth.uid()))
+  and exists (select 1 from public.trip_passengers p where p.id = location_shares.passenger_id and p.trip_id = location_shares.trip_id and p.user_id = (select auth.uid()))
 );
 
 create or replace function private.clear_location_on_revoke()
@@ -318,7 +318,7 @@ for update to authenticated using (
   and exists (select 1 from public.location_shares s where s.passenger_id = location_updates.passenger_id and s.user_id = (select auth.uid()) and s.revoked_at is null)
 ) with check (
   user_id = (select auth.uid())
-  and exists (select 1 from public.location_shares s where s.passenger_id = passenger_id and s.user_id = (select auth.uid()) and s.revoked_at is null)
+  and exists (select 1 from public.location_shares s where s.passenger_id = location_updates.passenger_id and s.user_id = (select auth.uid()) and s.revoked_at is null)
 );
 
 create policy luggage_read_related_passenger on public.luggage_items

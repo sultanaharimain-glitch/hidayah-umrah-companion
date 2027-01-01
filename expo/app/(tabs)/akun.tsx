@@ -15,8 +15,6 @@ import { signIn, signOut, signUp, useSupabaseSession } from "@/lib/supabase-auth
 import { useTabPadding } from "@/lib/screen";
 import { useLoad } from "@/lib/use-load";
 
-const ISSUER = (process.env.EXPO_PUBLIC_LOVABLE_AUTH_ISSUER ?? "").replace(/\/+$/, "");
-
 const APPLICATION_STATUS: Record<string, string> = { pending: "Menunggu verifikasi tim", approved: "Disetujui", rejected: "Belum disetujui" };
 
 export default function Akun() {
@@ -54,7 +52,9 @@ export default function Akun() {
           </Text>
         </View>
         <View className="mt-group gap-item px-margin">
-          <Button disabled={busy || session.status === "loading"} onPress={() => run(signIn)}>
+          <TextInput autoCapitalize="none" autoComplete="email" keyboardType="email-address" placeholder="Alamat email" placeholderTextColor="#888888" value={email} onChangeText={setEmail} className="rounded-xl border border-border bg-background px-4 py-3 text-foreground" />
+          <TextInput autoCapitalize="none" autoComplete="password" placeholder="Kata sandi (minimal 8 karakter)" placeholderTextColor="#888888" secureTextEntry value={password} onChangeText={setPassword} className="rounded-xl border border-border bg-background px-4 py-3 text-foreground" />
+          <Button disabled={busy || session.status === "loading" || !email.trim() || !password} onPress={() => run(() => signIn(email, password))}>
             Masuk
           </Button>
           <Button variant="tinted" disabled={busy || session.status === "loading" || !email.trim() || password.length < 8} onPress={() => run(() => signUp(email, password))}>

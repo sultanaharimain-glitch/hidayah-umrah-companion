@@ -259,7 +259,7 @@ function createApiDatabaseClient(getAccessToken: () => Promise<string | null>): 
   const url = process.env["SUPABASE_URL"];
   const key = process.env["SUPABASE_PUBLISHABLE_KEY"];
   if (!url || !key)
-    throw new Error("Missing SUPABASE_URL or SUPABASE_PUBLISHABLE_KEY. Connect Supabase in Lovable Cloud.");
+    throw new Error("Missing SUPABASE_URL or SUPABASE_PUBLISHABLE_KEY for the connected Supabase project.");
   return createClient<Database>(url, key, {
     global: {
       fetch: createSupabaseFetch(key, getAccessToken),

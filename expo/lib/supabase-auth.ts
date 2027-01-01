@@ -2,6 +2,7 @@ import "react-native-url-polyfill/auto";
 
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as SecureStore from "expo-secure-store";
+import * as Linking from "expo-linking";
 import { createClient, type Session } from "@supabase/supabase-js";
 import { useEffect, useState } from "react";
 import { Platform } from "react-native";
@@ -54,6 +55,18 @@ export function useSupabaseSession(): SupabaseSessionState {
       if (mounted) setState(toSessionState(session));
     });
 
+    const handleAuthUrl = async (url: string) => {
+      if (!url.includes("code=")) return;
+      const { error } = await supabase.auth.exchangeCodeForSession(url);
+      if (error && mounted) setState({ status: "signedOut", user: null, error });
+    };
+    const linkListener = Platform.OS === "web" ? null : Linking.addEventListener("url", ({ url }) => {
+      void handleAuthUrl(url);
+    });
+    if (Platform.OS !== "web") {
+      void Linking.getInitialURL().then((url) => { if (url) return handleAuthUrl(url); }).catch(() => undefined);
+    }
+
     supabase.auth.getSession().then(({ data, error }) => {
       if (!mounted) return;
       if (error) setState({ status: "signedOut", user: null, error });
@@ -63,6 +76,7 @@ export function useSupabaseSession(): SupabaseSessionState {
     return () => {
       mounted = false;
       listener.subscription.unsubscribe();
+      linkListener?.remove();
     };
   }, []);
 
@@ -77,7 +91,11 @@ export async function signIn(email: string, password: string): Promise<void> {
 
 export async function signUp(email: string, password: string): Promise<boolean> {
   if (!isConfigured) throw new Error("Konfigurasi Supabase belum tersedia pada aplikasi ini.");
-  const { data, error } = await supabase.auth.signUp({ email: email.trim().toLowerCase(), password });
+  const { data, error } = await supabase.auth.signUp({
+    email: email.trim().toLowerCase(),
+    password,
+    options: { emailRedirectTo: Linking.createURL("/") },
+  });
   if (error) throw error;
   return data.session === null;
 }

@@ -1557,6 +1557,40 @@
             "properties": {
               "action": {
                 "type": "string",
+                "const": "create_luggage"
+              },
+              "trip_id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "passenger_id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "tag_code": {
+                "type": "string",
+                "minLength": 2,
+                "maxLength": 40
+              },
+              "description": {
+                "type": "string",
+                "maxLength": 160
+              }
+            },
+            "required": [
+              "action",
+              "trip_id",
+              "passenger_id",
+              "tag_code"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "action": {
+                "type": "string",
                 "const": "luggage_status"
               },
               "id": {
@@ -1818,7 +1852,7 @@
     "src/routes/api/public/bookings.ts": "sha256:b8ef34f82be607dcd93fcc53c0fd1de0b3f16dd772ea718c1b3ebbc7e6eecf01",
     "src/routes/api/public/me.ts": "sha256:dcb85e0ca56abca00fadb88c956ff096a75d9b9c3f2f546a6ce2b2096291f316",
     "src/routes/api/public/notifications.ts": "sha256:b8a05f8fd5ddb38d4e933bcb3fb529f4be7c704e3c396a90533cf8f23d72f722",
-    "src/routes/api/public/ops.ts": "sha256:63bf679e4345875be0007150b0592999fea2f9220b3195f3744788305c89e81d",
+    "src/routes/api/public/ops.ts": "sha256:c545f7e093664931d10c6f22e520ccc4f1d6537f0305a042e1d186cb1ef501ab",
     "src/routes/api/public/packages.$id.ts": "sha256:1de5a6f4fd807a6ae3285a4b39b63ce821424d150520cad33a916127d5f00984",
     "src/routes/api/public/packages.ts": "sha256:b088d98cf8a8eb63c79c75253930bb9fa02b9530ba946ecfa00fda3a0fd891be",
     "src/routes/api/public/version.ts": "sha256:a0e9680baf0700f6716d068920d21c470034b70aa4461ab38f1d02f25bf5c49b"

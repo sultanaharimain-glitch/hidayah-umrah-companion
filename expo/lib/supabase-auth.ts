@@ -2,12 +2,12 @@ import "react-native-url-polyfill/auto";
 
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as SecureStore from "expo-secure-store";
-import { createClient, type Session, type User } from "@supabase/supabase-js";
+import { createClient, type Session } from "@supabase/supabase-js";
 import { useEffect, useState } from "react";
 import { Platform } from "react-native";
 
-const supabaseUrl = process.env.EXPO_PUBLIC_SUPABASE_URL ?? "https://zpvhdlgtooofsgrhelcv.supabase.co";
-const publishableKey = process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? "sb_publishable_dxRegocx7aB8U6GECdVG2w_Xjw2cUtC";
+const supabaseUrl = "https://zpvhdlgtooofsgrhelcv.supabase.co";
+const publishableKey = "sb_publishable_dxRegocx7aB8U6GECdVG2w_Xjw2cUtC";
 
 const isConfigured = Boolean(supabaseUrl && publishableKey);
 

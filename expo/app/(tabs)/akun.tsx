@@ -147,7 +147,6 @@ export default function Akun() {
         {roles.includes("agent") ? <Row icon="chart.bar" title="Dasbor Agen" detail="Jamaah, performa dan komisi Anda" onPress={() => router.push("/agen")} /> : null}
         {isTeam ? <Row icon="checklist" title="Panel Tim" detail="Konfirmasi pendaftaran, verifikasi mitra dan komisi paket" onPress={() => router.push("/tim")} /> : null}
         {isTeam ? <Row icon="paperplane" title="Kirim Kabar" detail="Pengumuman untuk jamaah satu rombongan" onPress={() => router.push("/tim-kabar")} /> : null}
-        {accountURL ? <Row icon="gearshape" title="Kelola akun" detail="Ubah data masuk atau hapus akun" onPress={() => void WebBrowser.openBrowserAsync(accountURL)} /> : null}
         <Row icon="lock" title="Kebijakan Privasi" onPress={() => router.push("/privacy-policy")} last />
       </View>
 

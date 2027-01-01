@@ -308,14 +308,14 @@ for insert to authenticated with check (
   and exists (
     select 1 from public.trip_passengers p
     join public.location_shares s on s.passenger_id = p.id
-    where p.id = passenger_id and p.trip_id = trip_id and p.user_id = (select auth.uid())
+    where p.id = location_updates.passenger_id and p.trip_id = location_updates.trip_id and p.user_id = (select auth.uid())
       and s.user_id = (select auth.uid()) and s.revoked_at is null
   )
 );
 create policy location_updates_update_with_consent on public.location_updates
 for update to authenticated using (
   user_id = (select auth.uid())
-  and exists (select 1 from public.location_shares s where s.passenger_id = passenger_id and s.user_id = (select auth.uid()) and s.revoked_at is null)
+  and exists (select 1 from public.location_shares s where s.passenger_id = location_updates.passenger_id and s.user_id = (select auth.uid()) and s.revoked_at is null)
 ) with check (
   user_id = (select auth.uid())
   and exists (select 1 from public.location_shares s where s.passenger_id = passenger_id and s.user_id = (select auth.uid()) and s.revoked_at is null)

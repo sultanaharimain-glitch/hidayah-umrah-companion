@@ -218,6 +218,34 @@ export function getMe(): Promise<GetMeOutput> {
   return api.get<GetMeOutput>(`/api/public/me`);
 }
 
+export interface GetOperationalSnapshotOutput {
+  trips: unknown[];
+  passengers: unknown[];
+  luggage: unknown[];
+  flights: unknown[];
+  boarding: unknown[];
+  checklist: unknown[];
+  locations: unknown[];
+  shares: unknown[];
+}
+export function getOperationalSnapshot(): Promise<GetOperationalSnapshotOutput> {
+  return api.get<GetOperationalSnapshotOutput>(`/api/public/ops`);
+}
+
+export type UpdateOperationalDataInput =
+  | { action: "create_trip"; name: string; departure_date: string; return_date?: string | null }
+  | { action: "create_passenger"; trip_id: string; full_name: string; phone?: string; group_code?: string; user_id?: string | null }
+  | { action: "luggage_status"; id: string; status: "pending" | "checked" | "loaded" | "received" | "lost" | "damaged"; notes?: string }
+  | { action: "boarding_status"; id: string; checkin_status?: "pending" | "checked_in" | "issue"; boarding_status?: "pending" | "boarded" | "no_show"; seat_no?: string }
+  | { action: "checklist_status"; id: string; status: "pending" | "done" | "waived"; notes?: string }
+  | { action: "create_meeting_point"; trip_id: string; name: string; latitude: number; longitude: number; description?: string }
+  | { action: "create_flight"; trip_id: string; direction: "outbound" | "return" | "transit"; airline?: string; flight_number?: string; origin: string; destination: string; departure_at: string; arrival_at?: string | null }
+  | { action: "revoke_location"; id: string };
+export interface UpdateOperationalDataOutput { ok: boolean; record?: unknown }
+export function updateOperationalData(input: UpdateOperationalDataInput): Promise<UpdateOperationalDataOutput> {
+  return api.post<UpdateOperationalDataOutput>(`/api/public/ops`, input);
+}
+
 export interface GetPackageInput {
   id: string;
 }

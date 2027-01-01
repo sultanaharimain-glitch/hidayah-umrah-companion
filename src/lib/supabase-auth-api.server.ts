@@ -33,7 +33,8 @@ export async function authenticateApiRequest(
   const match = /^Bearer\s+(\S+)$/i.exec(authorization);
   if (!match) return null;
 
-  const accessToken = match[1];
+  const accessToken = match[1] ?? "";
+  if (!accessToken) return null;
   const { data, error } = await authClient.auth.getUser(accessToken);
   if (error || !data.user) return null;
 

@@ -9,9 +9,7 @@ import { Platform } from "react-native";
 const supabaseUrl = process.env.EXPO_PUBLIC_SUPABASE_URL ?? "";
 const publishableKey = process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? "";
 
-if (!supabaseUrl || !publishableKey) {
-  console.warn("Supabase Auth is not configured. Set EXPO_PUBLIC_SUPABASE_URL and EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY.");
-}
+const isConfigured = Boolean(supabaseUrl && publishableKey);
 
 const secureStorage = {
   getItem: (key: string) => SecureStore.getItemAsync(key),
@@ -19,7 +17,7 @@ const secureStorage = {
   removeItem: (key: string) => SecureStore.deleteItemAsync(key),
 };
 
-export const supabase = createClient(supabaseUrl, publishableKey, {
+export const supabase = createClient(supabaseUrl || "https://invalid.supabase.co", publishableKey || "sb_publishable_missing", {
   auth: {
     storage: Platform.OS === "web" ? AsyncStorage : secureStorage,
     autoRefreshToken: true,
@@ -72,11 +70,13 @@ export function useSupabaseSession(): SupabaseSessionState {
 }
 
 export async function signIn(email: string, password: string): Promise<void> {
+  if (!isConfigured) throw new Error("Konfigurasi Supabase belum tersedia pada aplikasi ini.");
   const { error } = await supabase.auth.signInWithPassword({ email: email.trim().toLowerCase(), password });
   if (error) throw error;
 }
 
 export async function signUp(email: string, password: string): Promise<void> {
+  if (!isConfigured) throw new Error("Konfigurasi Supabase belum tersedia pada aplikasi ini.");
   const { error } = await supabase.auth.signUp({ email: email.trim().toLowerCase(), password });
   if (error) throw error;
 }
@@ -87,6 +87,7 @@ export async function signOut(): Promise<void> {
 }
 
 export async function getAccessToken(): Promise<string | null> {
+  if (!isConfigured) return null;
   const { data, error } = await supabase.auth.getSession();
   if (error) throw error;
   return data.session?.access_token ?? null;

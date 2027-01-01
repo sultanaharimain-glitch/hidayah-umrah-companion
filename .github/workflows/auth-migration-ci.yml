@@ -1,0 +1,43 @@
+name: Auth migration CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  web-backend:
+    name: Web backend lint, tests and build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - name: Install web dependencies
+        run: bun install --frozen-lockfile
+      - name: Lint
+        run: bun run lint
+      - name: Unit tests
+        run: bun run test
+      - name: Build backend
+        run: bun run build
+
+  expo:
+    name: Expo typecheck
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - name: Install Expo dependencies
+        working-directory: expo
+        run: bun install --frozen-lockfile
+      - name: Typecheck native and web
+        working-directory: expo
+        run: bun run typecheck

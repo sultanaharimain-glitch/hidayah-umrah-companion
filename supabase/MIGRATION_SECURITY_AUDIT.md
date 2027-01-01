@@ -1,51 +1,72 @@
-# Security migration audit — Karin Hidayah Tour
+# Karin Hidayah Tour — Supabase migration and security audit
 
 Audit date: 2027-01-01
 
+## Authoritative Production migration source
+
+The authoritative SQL was recovered directly from `supabase_migrations.schema_migrations.statements` in Production project `zpvhdlgtooofsgrhelcv`. The ten timestamped files in `supabase/migrations/` below contain the SQL statements stored by Production, with the original version identifiers and names:
+
+1. `20270101000028_initial_schema_no_seed_data.sql`
+2. `20270101000033_agent_dashboard.sql`
+3. `20270101000038_package_commissions.sql`
+4. `20270101000042_agent_registers_jamaah_only.sql`
+5. `20270101000742_lock_down_role_helper_functions.sql`
+6. `20270101002141_add_jamaah_role_and_assign_initial_accounts.sql`
+7. `20270101003501_supabase_auth_defaults_and_private_role_helpers.sql`
+8. `20270101022723_umrah_operations.sql`
+9. `20270101022727_operations_policy_performance.sql`
+10. `20270101115653_restrict_anon_public_schema_privileges.sql`
+
+This includes the exact original SQL for the previously missing helper-lockdown migration. The Production ledger entry named `add_jamaah_role_and_assign_initial_accounts` contains only the enum alteration adding `jamaah`; it contains no account-assignment statements. The filename/name is retained exactly as recorded, and no account-assignment SQL has been invented.
+
+## Drizzle source archive
+
+The original Drizzle migration files `0000` through `0007` are preserved under `supabase/migration-archive/drizzle/` as historical source copies.
+
+Important: the archived Drizzle `0000_migration.sql` contains a hard-coded admin UUID and sample package inserts. It is not the Production migration. The authoritative Production migration `20270101000028_initial_schema_no_seed_data.sql` is separately restored from the Production ledger and contains no such seed inserts. Never run the Drizzle archive as a deployment sequence.
+
+## Additional reconciliation migration
+
+`20270101132633_sync_production_security_baseline.sql` was created and applied to Staging after the Production migration set. It pins the private role helper functions to an empty `search_path` and installs the `ensure_rls` DDL event trigger. Production already had the same verified behavior during this audit. This file is therefore an additional post-ledger baseline migration; it is not one of the original ten Production ledger entries.
+
 ## Production migration ledger
 
-Production project `zpvhdlgtooofsgrhelcv` reports these migration versions:
+Production project: `zpvhdlgtooofsgrhelcv`
 
-- `20270101000742_lock_down_role_helper_functions`
-- `20270101003501_supabase_auth_defaults_and_private_role_helpers`
-- `20270101022727_operations_policy_performance`
-- `20270101115653_restrict_anon_public_schema_privileges`
+The ten versions above are recorded in Production. No Production database migration was applied during this audit.
 
-The Production ledger also contains the application schema and feature migrations. This document does not claim that their original SQL source files have been recovered.
-
-## Canonical SQL currently tracked on main
-
-- `supabase/migrations/20270101115653_restrict_anon_public_schema_privileges.sql`
-  - Filename now matches the Production migration version.
-  - Revokes anonymous table/sequence/function access in `public`, then grants only SELECT on `public.packages`.
-  - Hardens default privileges for objects created by `postgres`.
-  - Does not attempt to alter Supabase-managed `supabase_admin` defaults.
-
-- `supabase/migrations/20270101132633_sync_production_security_baseline.sql`
-  - Reconciles Staging's `private.has_role` and `private.is_team` with the verified Production definitions and pins their `search_path` to empty.
-  - Adds the Production `public.rls_auto_enable` event-trigger function and `ensure_rls` trigger.
-
-## Staging deployment and verification
+## Staging migration ledger before CLI repair
 
 Staging project: `xmtyifmyumhrnswofcmj`
 
-Applied through Supabase migration tooling:
-- `restrict_anon_public_schema_privileges` — recorded in Staging as version `20270101132448`.
-- `sync_production_security_baseline` — recorded in Staging as version `20270101132633`.
+Before normalization, Staging recorded these alternate timestamps for its first nine equivalent migrations:
 
-The anon migration version differs between environments: Production records `20270101115653`, while Staging's MCP-applied migration was assigned `20270101132448`. The SQL is idempotent and the Production-version file is tracked, but migration-ledger version normalization still requires a controlled Supabase CLI migration-repair workflow before relying on a single shared local migration history.
+- `20270101010351`
+- `20270101010355`
+- `20270101010359`
+- `20270101010402`
+- `20270101010406`
+- `20270101010410`
+- `20270101020319`
+- `20270101020507`
+- `20270101132448`
 
-## Verified Staging security state
+It also records `20270101132633` for the additional reconciliation migration.
 
-- 17/17 public tables have RLS enabled.
-- 61 public RLS policies.
-- `anon` has SELECT on one table only (`public.packages`).
-- `anon` has zero table write grants.
-- No `anon` default privileges for public tables, sequences, or functions created by `postgres`.
-- `private.has_role` and `private.is_team` both use an empty `search_path`.
-- The enabled `ensure_rls` event trigger is present.
-- Supabase security advisor returned no findings for Staging at audit time.
+The database schemas were verified before ledger repair: 17/17 public tables had RLS enabled, 61 public policies existed, `anon` had SELECT on `public.packages` only and zero table write grants, both private role helpers had an empty `search_path`, and the `ensure_rls` event trigger was enabled.
 
-## Historical source limitation
+## Safe migration ledger repair procedure
 
-The Production migration ledger includes earlier security-relevant entries (`lock_down_role_helper_functions`, `supabase_auth_defaults_and_private_role_helpers`, and `operations_policy_performance`) whose original timestamped SQL files were not present in the inspected `main` migration directory. The current reconciliation migration records the verified final helper/trigger behavior for Staging, but it is not represented as a byte-for-byte recovery of those historical scripts. Do not mark the historical source archive as complete until those original SQL files are recovered or an explicitly approved canonical baseline replaces them.
+Do not edit `supabase_migrations.schema_migrations` directly with SQL. Use the Supabase CLI `migration repair` command, which changes migration tracking only and does not execute or roll back schema SQL.
+
+The exact commands and target order are in `MIGRATION_LEDGER_REPAIR.md`. Run them only after pulling the latest `main` branch and checking `supabase migration list`.
+
+## Deployment gate
+
+Production deployment remains blocked until:
+- the Staging migration repair is run and `supabase migration list --remote=xmtyifmyumhrnswofcmj` shows matching local and remote versions;
+- the additional reconciliation migration is recorded as applied in Production only after its current function and event-trigger definitions are rechecked;
+- the Production migration list is confirmed to match all local migration files;
+- a dry-run of `supabase db push --dry-run --remote=zpvhdlgtooofsgrhelcv` shows no unexpected schema migrations.
+
+Do not run `supabase db push` against Production as part of this archive/repair task.

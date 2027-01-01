@@ -361,7 +361,7 @@ export function defineNotifications<K extends string>(kinds: Record<K, Notificat
         if (!native || !allowed || latest.current === null) return;
         enqueue(scope, () => {
           const current = latest.current;
-          if (current !== null) return sync(scope, current);
+          return current === null ? Promise.resolve() : sync(scope, current);
         });
       }, [key, allowed, scope]);
     },

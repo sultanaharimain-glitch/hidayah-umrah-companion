@@ -6,6 +6,8 @@ import "@testing-library/jest-dom/vitest";
 // environment variables or contact a real Supabase project.
 vi.stubEnv("VITE_SUPABASE_URL", "http://127.0.0.1:54321");
 vi.stubEnv("VITE_SUPABASE_PUBLISHABLE_KEY", "test-publishable-key");
+vi.stubEnv("SUPABASE_URL", "http://127.0.0.1:54321");
+vi.stubEnv("SUPABASE_PUBLISHABLE_KEY", "test-publishable-key");
 
 Object.defineProperty(window, "scrollTo", {
   writable: true,

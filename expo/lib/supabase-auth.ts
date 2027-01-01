@@ -6,8 +6,8 @@ import { createClient, type Session, type User } from "@supabase/supabase-js";
 import { useEffect, useState } from "react";
 import { Platform } from "react-native";
 
-const supabaseUrl = process.env.EXPO_PUBLIC_SUPABASE_URL ?? "";
-const publishableKey = process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? "";
+const supabaseUrl = process.env.EXPO_PUBLIC_SUPABASE_URL ?? "https://zpvhdlgtooofsgrhelcv.supabase.co";
+const publishableKey = process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? "sb_publishable_dxRegocx7aB8U6GECdVG2w_Xjw2cUtC";
 
 const isConfigured = Boolean(supabaseUrl && publishableKey);
 
@@ -17,7 +17,7 @@ const secureStorage = {
   removeItem: (key: string) => SecureStore.deleteItemAsync(key),
 };
 
-export const supabase = createClient(supabaseUrl || "https://invalid.supabase.co", publishableKey || "sb_publishable_missing", {
+export const supabase = createClient(supabaseUrl, publishableKey, {
   auth: {
     storage: Platform.OS === "web" ? AsyncStorage : secureStorage,
     autoRefreshToken: true,

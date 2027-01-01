@@ -15,6 +15,7 @@ const Snapshot = z.object({
 const Action = z.discriminatedUnion("action", [
   z.object({ action: z.literal("create_trip"), name: z.string().min(3).max(120), departure_date: z.iso.date(), return_date: z.iso.date().nullable().optional() }),
   z.object({ action: z.literal("create_passenger"), trip_id: z.uuid(), full_name: z.string().min(2).max(120), phone: z.string().max(40).optional(), group_code: z.string().max(12).default("A"), user_id: z.uuid().nullable().optional() }),
+  z.object({ action: z.literal("create_luggage"), trip_id: z.uuid(), passenger_id: z.uuid(), tag_code: z.string().min(2).max(40), description: z.string().max(160).optional() }),
   z.object({ action: z.literal("luggage_status"), id: z.uuid(), status: z.enum(["pending","checked","loaded","received","lost","damaged"]), notes: z.string().max(500).optional() }),
   z.object({ action: z.literal("boarding_status"), id: z.uuid(), checkin_status: z.enum(["pending","checked_in","issue"]).optional(), boarding_status: z.enum(["pending","boarded","no_show"]).optional(), seat_no: z.string().max(12).optional() }),
   z.object({ action: z.literal("checklist_status"), id: z.uuid(), status: z.enum(["pending","done","waived"]), notes: z.string().max(500).optional() }),
@@ -61,6 +62,18 @@ export const Route = createFileRoute("/api/public/ops")({
               trip_id: input.trip_id, full_name: input.full_name, phone: input.phone ?? null,
               group_code: input.group_code, user_id: input.user_id ?? null,
             }).select("*").single();
+            fail(error);
+            const checklistDefaults = [
+              ["documents","passport","Paspor asli"], ["documents","visa","Visa umrah"],
+              ["baggage","luggage_tag","Label bagasi"], ["health","health_check","Pemeriksaan kesehatan"],
+              ["boarding","boarding_pass","Boarding pass"],
+            ].map(([category,item_key,label]) => ({ trip_id: input.trip_id, passenger_id: data.id, category, item_key, label }));
+            const seeded = await supabase.from("passenger_checklist_items").insert(checklistDefaults);
+            fail(seeded.error);
+            return { ok: true, record: data };
+          }
+          if (input.action === "create_luggage") {
+            const { data, error } = await supabase.from("luggage_items").insert({ trip_id: input.trip_id, passenger_id: input.passenger_id, tag_code: input.tag_code, description: input.description ?? "" }).select("*").single();
             fail(error); return { ok: true, record: data };
           }
           if (input.action === "luggage_status") {
@@ -100,7 +113,15 @@ export const Route = createFileRoute("/api/public/ops")({
               flight_number: input.flight_number ?? "", origin: input.origin, destination: input.destination,
               departure_at: input.departure_at, arrival_at: input.arrival_at ?? null,
             }).select("*").single();
-            fail(error); return { ok: true, record: data };
+            fail(error);
+            const { data: passengers, error: passengerError } = await supabase.from("trip_passengers").select("id").eq("trip_id", input.trip_id);
+            fail(passengerError);
+            if (passengers.length) {
+              const records = passengers.map(passenger => ({ trip_id: input.trip_id, flight_segment_id: data.id, passenger_id: passenger.id }));
+              const seeded = await supabase.from("boarding_records").insert(records);
+              fail(seeded.error);
+            }
+            return { ok: true, record: data };
           }
           const { data, error } = await supabase.from("location_shares").update({ revoked_at: new Date().toISOString() }).eq("id", input.id).eq("user_id", userId).select("*").single();
           fail(error); return { ok: true, record: data };

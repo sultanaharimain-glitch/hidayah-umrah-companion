@@ -275,12 +275,32 @@ with check (
   and exists (select 1 from public.trip_passengers p where p.id = passenger_id and p.trip_id = trip_id and p.user_id = (select auth.uid()))
 );
 
+create or replace function private.clear_location_on_revoke()
+returns trigger
+language plpgsql security definer
+set search_path = ''
+as $
+begin
+  if old.revoked_at is null and new.revoked_at is not null then
+    delete from public.location_updates where passenger_id = new.passenger_id;
+  end if;
+  return new;
+end;
+$;
+revoke all on function private.clear_location_on_revoke() from public, anon, authenticated;
+create trigger clear_location_after_consent_revoked
+after update of revoked_at on public.location_shares
+for each row execute function private.clear_location_on_revoke();
+
 create policy location_updates_read_self_or_operator on public.location_updates
 for select to authenticated using (
   (user_id = (select auth.uid()) and exists (
-    select 1 from public.location_shares s where s.passenger_id = passenger_id and s.user_id = (select auth.uid()) and s.revoked_at is null
+    select 1 from public.location_shares s where s.passenger_id = location_updates.passenger_id and s.user_id = (select auth.uid()) and s.revoked_at is null
   ))
-  or private.can_operate_trip(trip_id)
+  or (
+    private.can_operate_trip(trip_id)
+    and exists (select 1 from public.location_shares s where s.passenger_id = location_updates.passenger_id and s.revoked_at is null)
+  )
 );
 create policy location_updates_insert_with_consent on public.location_updates
 for insert to authenticated with check (

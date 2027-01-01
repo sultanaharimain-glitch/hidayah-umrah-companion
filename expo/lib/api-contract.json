@@ -834,6 +834,63 @@
       }
     },
     {
+      "name": "getOperationalSnapshot",
+      "method": "GET",
+      "path": "/api/public/ops",
+      "file": "src/routes/api/public/ops.ts",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "trips": {
+            "type": "array",
+            "items": {}
+          },
+          "passengers": {
+            "type": "array",
+            "items": {}
+          },
+          "luggage": {
+            "type": "array",
+            "items": {}
+          },
+          "flights": {
+            "type": "array",
+            "items": {}
+          },
+          "boarding": {
+            "type": "array",
+            "items": {}
+          },
+          "checklist": {
+            "type": "array",
+            "items": {}
+          },
+          "locations": {
+            "type": "array",
+            "items": {}
+          },
+          "shares": {
+            "type": "array",
+            "items": {}
+          }
+        },
+        "required": [
+          "trips",
+          "passengers",
+          "luggage",
+          "flights",
+          "boarding",
+          "checklist",
+          "locations",
+          "shares"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "getPackage",
       "method": "GET",
       "path": "/api/public/packages/$id",
@@ -1404,15 +1461,382 @@
         ],
         "additionalProperties": false
       }
+    },
+    {
+      "name": "updateOperationalData",
+      "method": "POST",
+      "path": "/api/public/ops",
+      "file": "src/routes/api/public/ops.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "action": {
+                "type": "string",
+                "const": "create_trip"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 3,
+                "maxLength": 120
+              },
+              "departure_date": {
+                "type": "string",
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+              },
+              "return_date": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "date",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "action",
+              "name",
+              "departure_date"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "action": {
+                "type": "string",
+                "const": "create_passenger"
+              },
+              "trip_id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "full_name": {
+                "type": "string",
+                "minLength": 2,
+                "maxLength": 120
+              },
+              "phone": {
+                "type": "string",
+                "maxLength": 40
+              },
+              "group_code": {
+                "default": "A",
+                "type": "string",
+                "maxLength": 12
+              },
+              "user_id": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "action",
+              "trip_id",
+              "full_name"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "action": {
+                "type": "string",
+                "const": "create_luggage"
+              },
+              "trip_id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "passenger_id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "tag_code": {
+                "type": "string",
+                "minLength": 2,
+                "maxLength": 40
+              },
+              "description": {
+                "type": "string",
+                "maxLength": 160
+              }
+            },
+            "required": [
+              "action",
+              "trip_id",
+              "passenger_id",
+              "tag_code"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "action": {
+                "type": "string",
+                "const": "luggage_status"
+              },
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "pending",
+                  "checked",
+                  "loaded",
+                  "received",
+                  "lost",
+                  "damaged"
+                ]
+              },
+              "notes": {
+                "type": "string",
+                "maxLength": 500
+              }
+            },
+            "required": [
+              "action",
+              "id",
+              "status"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "action": {
+                "type": "string",
+                "const": "boarding_status"
+              },
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "checkin_status": {
+                "type": "string",
+                "enum": [
+                  "pending",
+                  "checked_in",
+                  "issue"
+                ]
+              },
+              "boarding_status": {
+                "type": "string",
+                "enum": [
+                  "pending",
+                  "boarded",
+                  "no_show"
+                ]
+              },
+              "seat_no": {
+                "type": "string",
+                "maxLength": 12
+              }
+            },
+            "required": [
+              "action",
+              "id"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "action": {
+                "type": "string",
+                "const": "checklist_status"
+              },
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "pending",
+                  "done",
+                  "waived"
+                ]
+              },
+              "notes": {
+                "type": "string",
+                "maxLength": 500
+              }
+            },
+            "required": [
+              "action",
+              "id",
+              "status"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "action": {
+                "type": "string",
+                "const": "create_meeting_point"
+              },
+              "trip_id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 2,
+                "maxLength": 100
+              },
+              "latitude": {
+                "type": "number",
+                "minimum": -90,
+                "maximum": 90
+              },
+              "longitude": {
+                "type": "number",
+                "minimum": -180,
+                "maximum": 180
+              },
+              "description": {
+                "type": "string",
+                "maxLength": 500
+              }
+            },
+            "required": [
+              "action",
+              "trip_id",
+              "name",
+              "latitude",
+              "longitude"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "action": {
+                "type": "string",
+                "const": "create_flight"
+              },
+              "trip_id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "direction": {
+                "type": "string",
+                "enum": [
+                  "outbound",
+                  "return",
+                  "transit"
+                ]
+              },
+              "airline": {
+                "type": "string",
+                "maxLength": 80
+              },
+              "flight_number": {
+                "type": "string",
+                "maxLength": 20
+              },
+              "origin": {
+                "type": "string",
+                "minLength": 2,
+                "maxLength": 100
+              },
+              "destination": {
+                "type": "string",
+                "minLength": 2,
+                "maxLength": 100
+              },
+              "departure_at": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+              },
+              "arrival_at": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "action",
+              "trip_id",
+              "direction",
+              "origin",
+              "destination",
+              "departure_at"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "action": {
+                "type": "string",
+                "const": "revoke_location"
+              },
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              }
+            },
+            "required": [
+              "action",
+              "id"
+            ]
+          }
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "record": {}
+        },
+        "required": [
+          "ok"
+        ],
+        "additionalProperties": false
+      }
     }
   ],
   "sources": {
     "expo/lib/lovable-api-version.ts": "sha256:bbc28bb4d07a1e7199dd69f190bbfaac8cdd318c897aebaf1647153f5536ce16",
     "src/lib/api-auth.server.ts": "sha256:f0065b93985c6ee1de5442ea657df7a8e6dcef68f212ef743c8dec0096c1f0a0",
-    "src/lib/api-route.ts": "sha256:4ea9cf801bff2797709d6b69d718fd838132cca1d2053b3764c4dbdcae83b703",
+    "src/lib/api-route.ts": "sha256:ca1b9534c31b079b09af609b89c83fde972e643f3b062e732a7140858aedb2d7",
     "src/lib/api-schemas/karin.ts": "sha256:76be924a5ed12bd4189b6c9a2ac52db20fe80b009668247953023a10e70b7a5a",
     "src/lib/roles.server.ts": "sha256:d3d21c48584c53fec62cd908d759715b32c635bc0ed57588dcdd1cd8093e6fbc",
-    "src/lib/supabase-auth-api.server.ts": "sha256:931efee54ec60e12af30ef16ef12d4733891f9531ea4fe2229c45d0484ece2d1",
+    "src/lib/supabase-auth-api.server.ts": "sha256:bd531ae374bf3fb918622220cbad9534b66523748344dfcb413fa4b2dc1f4ab0",
     "src/routes/api/public/admin.announcements.ts": "sha256:682d526c1fc6ee190ce581cb674d5eb979a0d6f89527ec9092547964b70959b4",
     "src/routes/api/public/admin.applications.$id.ts": "sha256:94e978f57ad69f8e262cc7b43bf6616fb925d7bc748e61d3497c3831d0957d93",
     "src/routes/api/public/admin.applications.ts": "sha256:f6ff01fc8fe866caaf3200da01a041d0e3095037863bb77d19f86a6f4fa5d460",
@@ -1428,6 +1852,7 @@
     "src/routes/api/public/bookings.ts": "sha256:b8ef34f82be607dcd93fcc53c0fd1de0b3f16dd772ea718c1b3ebbc7e6eecf01",
     "src/routes/api/public/me.ts": "sha256:dcb85e0ca56abca00fadb88c956ff096a75d9b9c3f2f546a6ce2b2096291f316",
     "src/routes/api/public/notifications.ts": "sha256:b8a05f8fd5ddb38d4e933bcb3fb529f4be7c704e3c396a90533cf8f23d72f722",
+    "src/routes/api/public/ops.ts": "sha256:c545f7e093664931d10c6f22e520ccc4f1d6537f0305a042e1d186cb1ef501ab",
     "src/routes/api/public/packages.$id.ts": "sha256:1de5a6f4fd807a6ae3285a4b39b63ce821424d150520cad33a916127d5f00984",
     "src/routes/api/public/packages.ts": "sha256:b088d98cf8a8eb63c79c75253930bb9fa02b9530ba946ecfa00fda3a0fd891be",
     "src/routes/api/public/version.ts": "sha256:a0e9680baf0700f6716d068920d21c470034b70aa4461ab38f1d02f25bf5c49b"

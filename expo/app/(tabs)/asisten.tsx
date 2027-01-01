@@ -1,3 +1,4 @@
+import { router } from "expo-router";
 import { useRef, useState } from "react";
 import { ActivityIndicator, FlatList, type FlatList as FlatListType, KeyboardAvoidingView, Platform, Pressable, View } from "react-native";
 import { SymbolView } from "expo-symbols";

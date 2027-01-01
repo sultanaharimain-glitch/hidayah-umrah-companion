@@ -256,10 +256,10 @@ function createSupabaseFetch(supabaseKey: string, getAccessToken: () => Promise<
 }
 
 function createApiDatabaseClient(getAccessToken: () => Promise<string | null>): SupabaseClient<Database> {
-  const url = "https://zpvhdlgtooofsgrhelcv.supabase.co";
-  const key = "sb_publishable_dxRegocx7aB8U6GECdVG2w_Xjw2cUtC";
+  const url = process.env["SUPABASE_URL"];
+  const key = process.env["SUPABASE_PUBLISHABLE_KEY"];
   if (!url || !key)
-    throw new Error("Missing SUPABASE_URL or SUPABASE_PUBLISHABLE_KEY for the connected Supabase project.");
+    throw new Error("Missing SUPABASE_URL or SUPABASE_PUBLISHABLE_KEY for the selected environment.");
   return createClient<Database>(url, key, {
     global: {
       fetch: createSupabaseFetch(key, getAccessToken),

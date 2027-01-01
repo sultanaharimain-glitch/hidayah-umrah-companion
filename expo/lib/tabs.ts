@@ -15,6 +15,7 @@ export const tabs: AppTab[] = [
   { name: "paket", title: "Paket", sf: { default: "airplane", selected: "airplane" }, md: "flight", web: "flight" },
   { name: "ibadah", title: "Ibadah", sf: { default: "moon.stars", selected: "moon.stars.fill" }, md: "mosque", web: "mosque" },
   { name: "asisten", title: "Asisten", sf: { default: "sparkles", selected: "sparkles" }, md: "auto_awesome", web: "auto_awesome" },
+  { name: "operasional", title: "Operasional", sf: { default: "airplane.circle", selected: "airplane.circle.fill" }, md: "travel_explore", web: "travel_explore" },
   { name: "akun", title: "Akun", sf: { default: "person", selected: "person.fill" }, md: "person", web: "person" },
 ];
 

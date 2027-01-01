@@ -32,7 +32,7 @@ export class ApiError extends Error {
 export class BackendUnavailableError extends Error {
   constructor() {
     super(
-      "Backend API URL is missing. Set EXPO_PUBLIC_API_URL to the deployed TanStack API server.",
+      "Backend API URL is missing. Set EXPO_PUBLIC_LOVABLE_API_URL to the deployed TanStack API server.",
     );
     this.name = "BackendUnavailableError";
   }

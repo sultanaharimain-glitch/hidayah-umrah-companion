@@ -1,4 +1,3 @@
-import { lovableAuth } from "@lovable.dev/lovable-auth-js/tanstack";
 import { createStart, createCsrfMiddleware, createMiddleware } from "@tanstack/react-start";
 
 import { renderErrorPage } from "./lib/error-page";
@@ -30,5 +29,5 @@ const csrfMiddleware = createCsrfMiddleware({
 export const startInstance = createStart(() => ({
   // lovableAuth() answers /api/auth/* and holds the auth options; load sign-in hooks from
   // src/server/auth-hooks.server.ts with hooks: serverHooks(...). Users are known by their session cookie, so requireSupabaseAuth needs no attachSupabaseAuth here.
-  requestMiddleware: [errorMiddleware, csrfMiddleware, lovableAuth()],
+  requestMiddleware: [errorMiddleware, csrfMiddleware],
 }));

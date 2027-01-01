@@ -27,10 +27,12 @@ export default function Akun() {
   const [error, setError] = useState<unknown>(null);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [notice, setNotice] = useState<string | null>(null);
 
   function run(action: () => Promise<unknown>) {
     setBusy(true);
     setError(null);
+    setNotice(null);
     action()
       .catch((caught) => setError(caught))
       .finally(() => setBusy(false));
@@ -57,9 +59,10 @@ export default function Akun() {
           <Button disabled={busy || session.status === "loading" || !email.trim() || !password} onPress={() => run(() => signIn(email, password))}>
             Masuk
           </Button>
-          <Button variant="tinted" disabled={busy || session.status === "loading" || !email.trim() || password.length < 8} onPress={() => run(() => signUp(email, password))}>
+          <Button variant="tinted" disabled={busy || session.status === "loading" || !email.trim() || password.length < 8} onPress={() => run(async () => { const needsConfirmation = await signUp(email, password); setNotice(needsConfirmation ? "Akun dibuat. Silakan verifikasi melalui tautan yang dikirim ke email Anda, lalu masuk." : "Akun berhasil dibuat."); })}>
             Buat akun baru
           </Button>
+          {notice ? <Text className="text-center text-foreground">{notice}</Text> : null}
           {shownError ? <Text className="text-center text-destructive">{authMessage(shownError)}</Text> : null}
         </View>
         <View className="mt-group">

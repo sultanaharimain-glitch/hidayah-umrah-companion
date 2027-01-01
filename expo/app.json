@@ -7,7 +7,11 @@
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "scheme": "p5be400fadefa43d5a37180eb408c1f99",
-    "platforms": ["ios", "android", "web"],
+    "platforms": [
+      "ios",
+      "android",
+      "web"
+    ],
     "ios": {
       "supportsTablet": false,
       "requireFullScreen": true,
@@ -19,6 +23,12 @@
     },
     "plugins": [
       "./plugins/lovable-android-min-sdk",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Izinkan Karin Hidayah Tour memperbarui lokasi terakhir Anda selama perjalanan jika Anda menyetujui berbagi lokasi."
+        }
+      ],
       "expo-router",
       "expo-asset",
       "expo-status-bar",

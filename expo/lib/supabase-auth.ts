@@ -7,8 +7,8 @@ import { createClient, type Session } from "@supabase/supabase-js";
 import { useEffect, useState } from "react";
 import { Platform } from "react-native";
 
-const supabaseUrl = "https://zpvhdlgtooofsgrhelcv.supabase.co";
-const publishableKey = "sb_publishable_dxRegocx7aB8U6GECdVG2w_Xjw2cUtC";
+const supabaseUrl = process.env.EXPO_PUBLIC_SUPABASE_URL ?? "";
+const publishableKey = process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? "";
 
 const isConfigured = Boolean(supabaseUrl && publishableKey);
 

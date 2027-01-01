@@ -10,11 +10,13 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as OperasionalRouteImport } from './routes/operasional'
 import { Route as ApiPublicAgentApplicationRouteImport } from './routes/api/public/agent-application'
 import { Route as ApiPublicAssistantRouteImport } from './routes/api/public/assistant'
 import { Route as ApiPublicBookingsRouteImport } from './routes/api/public/bookings'
 import { Route as ApiPublicMeRouteImport } from './routes/api/public/me'
 import { Route as ApiPublicNotificationsRouteImport } from './routes/api/public/notifications'
+import { Route as ApiPublicOpsRouteImport } from './routes/api/public/ops'
 import { Route as ApiPublicPackagesRouteImport } from './routes/api/public/packages'
 import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
 import { Route as ApiPublicAdminAnnouncementsRouteImport } from './routes/api/public/admin.announcements'
@@ -32,6 +34,11 @@ import { Route as ApiPublicAdminPackagesIdRouteImport } from './routes/api/publi
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OperasionalRoute = OperasionalRouteImport.update({
+  id: '/operasional',
+  path: '/operasional',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicAgentApplicationRoute =
@@ -58,6 +65,11 @@ const ApiPublicMeRoute = ApiPublicMeRouteImport.update({
 const ApiPublicNotificationsRoute = ApiPublicNotificationsRouteImport.update({
   id: '/api/public/notifications',
   path: '/api/public/notifications',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicOpsRoute = ApiPublicOpsRouteImport.update({
+  id: '/api/public/ops',
+  path: '/api/public/ops',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicPackagesRoute = ApiPublicPackagesRouteImport.update({
@@ -133,11 +145,13 @@ const ApiPublicAdminPackagesIdRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/operasional': typeof OperasionalRoute
   '/api/public/agent-application': typeof ApiPublicAgentApplicationRoute
   '/api/public/assistant': typeof ApiPublicAssistantRoute
   '/api/public/bookings': typeof ApiPublicBookingsRoute
   '/api/public/me': typeof ApiPublicMeRoute
   '/api/public/notifications': typeof ApiPublicNotificationsRoute
+  '/api/public/ops': typeof ApiPublicOpsRoute
   '/api/public/packages': typeof ApiPublicPackagesRouteWithChildren
   '/api/public/version': typeof ApiPublicVersionRoute
   '/api/public/admin/announcements': typeof ApiPublicAdminAnnouncementsRoute
@@ -154,11 +168,13 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/operasional': typeof OperasionalRoute
   '/api/public/agent-application': typeof ApiPublicAgentApplicationRoute
   '/api/public/assistant': typeof ApiPublicAssistantRoute
   '/api/public/bookings': typeof ApiPublicBookingsRoute
   '/api/public/me': typeof ApiPublicMeRoute
   '/api/public/notifications': typeof ApiPublicNotificationsRoute
+  '/api/public/ops': typeof ApiPublicOpsRoute
   '/api/public/packages': typeof ApiPublicPackagesRouteWithChildren
   '/api/public/version': typeof ApiPublicVersionRoute
   '/api/public/admin/announcements': typeof ApiPublicAdminAnnouncementsRoute
@@ -176,11 +192,13 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/operasional': typeof OperasionalRoute
   '/api/public/agent-application': typeof ApiPublicAgentApplicationRoute
   '/api/public/assistant': typeof ApiPublicAssistantRoute
   '/api/public/bookings': typeof ApiPublicBookingsRoute
   '/api/public/me': typeof ApiPublicMeRoute
   '/api/public/notifications': typeof ApiPublicNotificationsRoute
+  '/api/public/ops': typeof ApiPublicOpsRoute
   '/api/public/packages': typeof ApiPublicPackagesRouteWithChildren
   '/api/public/version': typeof ApiPublicVersionRoute
   '/api/public/admin/announcements': typeof ApiPublicAdminAnnouncementsRoute
@@ -199,11 +217,13 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/operasional'
     | '/api/public/agent-application'
     | '/api/public/assistant'
     | '/api/public/bookings'
     | '/api/public/me'
     | '/api/public/notifications'
+    | '/api/public/ops'
     | '/api/public/packages'
     | '/api/public/version'
     | '/api/public/admin/announcements'
@@ -220,11 +240,13 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/operasional'
     | '/api/public/agent-application'
     | '/api/public/assistant'
     | '/api/public/bookings'
     | '/api/public/me'
     | '/api/public/notifications'
+    | '/api/public/ops'
     | '/api/public/packages'
     | '/api/public/version'
     | '/api/public/admin/announcements'
@@ -241,11 +263,13 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/operasional'
     | '/api/public/agent-application'
     | '/api/public/assistant'
     | '/api/public/bookings'
     | '/api/public/me'
     | '/api/public/notifications'
+    | '/api/public/ops'
     | '/api/public/packages'
     | '/api/public/version'
     | '/api/public/admin/announcements'
@@ -263,11 +287,13 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  OperasionalRoute: typeof OperasionalRoute
   ApiPublicAgentApplicationRoute: typeof ApiPublicAgentApplicationRoute
   ApiPublicAssistantRoute: typeof ApiPublicAssistantRoute
   ApiPublicBookingsRoute: typeof ApiPublicBookingsRoute
   ApiPublicMeRoute: typeof ApiPublicMeRoute
   ApiPublicNotificationsRoute: typeof ApiPublicNotificationsRoute
+  ApiPublicOpsRoute: typeof ApiPublicOpsRoute
   ApiPublicPackagesRoute: typeof ApiPublicPackagesRouteWithChildren
   ApiPublicVersionRoute: typeof ApiPublicVersionRoute
   ApiPublicAdminAnnouncementsRoute: typeof ApiPublicAdminAnnouncementsRoute
@@ -286,6 +312,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/operasional': {
+      id: '/operasional'
+      path: '/operasional'
+      fullPath: '/operasional'
+      preLoaderRoute: typeof OperasionalRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/agent-application': {
@@ -321,6 +354,13 @@ declare module '@tanstack/react-router' {
       path: '/api/public/notifications'
       fullPath: '/api/public/notifications'
       preLoaderRoute: typeof ApiPublicNotificationsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/ops': {
+      id: '/api/public/ops'
+      path: '/api/public/ops'
+      fullPath: '/api/public/ops'
+      preLoaderRoute: typeof ApiPublicOpsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/packages': {
@@ -472,11 +512,13 @@ const ApiPublicAdminPackagesRouteWithChildren =
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  OperasionalRoute: OperasionalRoute,
   ApiPublicAgentApplicationRoute: ApiPublicAgentApplicationRoute,
   ApiPublicAssistantRoute: ApiPublicAssistantRoute,
   ApiPublicBookingsRoute: ApiPublicBookingsRoute,
   ApiPublicMeRoute: ApiPublicMeRoute,
   ApiPublicNotificationsRoute: ApiPublicNotificationsRoute,
+  ApiPublicOpsRoute: ApiPublicOpsRoute,
   ApiPublicPackagesRoute: ApiPublicPackagesRouteWithChildren,
   ApiPublicVersionRoute: ApiPublicVersionRoute,
   ApiPublicAdminAnnouncementsRoute: ApiPublicAdminAnnouncementsRoute,

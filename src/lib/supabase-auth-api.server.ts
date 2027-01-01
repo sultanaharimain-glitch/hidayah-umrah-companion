@@ -2,8 +2,12 @@ import { createClient } from "@supabase/supabase-js";
 
 import type { ApiUser } from "./api-auth.server";
 
-const supabaseUrl = "https://zpvhdlgtooofsgrhelcv.supabase.co";
-const publishableKey = "sb_publishable_dxRegocx7aB8U6GECdVG2w_Xjw2cUtC";
+const supabaseUrl = process.env["SUPABASE_URL"] ?? "";
+const publishableKey = process.env["SUPABASE_PUBLISHABLE_KEY"] ?? "";
+
+if (!supabaseUrl || !publishableKey) {
+  throw new Error("Missing SUPABASE_URL or SUPABASE_PUBLISHABLE_KEY");
+}
 
 
 const authClient = createClient(supabaseUrl, publishableKey, {

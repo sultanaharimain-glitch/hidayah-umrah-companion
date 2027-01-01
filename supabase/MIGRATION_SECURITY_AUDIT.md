@@ -4,7 +4,7 @@ Audit date: 2027-01-01
 
 ## Authoritative Production migration source
 
-The authoritative SQL was recovered directly from `supabase_migrations.schema_migrations.statements` in Production project `zpvhdlgtooofsgrhelcv`. The ten timestamped files in `supabase/migrations/` below contain the SQL statements stored by Production, with the original version identifiers and names:
+The authoritative SQL was recovered directly from `supabase_migrations.schema_migrations.statements` in Production project `zpvhdlgtooofsgrhelcv`. The ten timestamped files in `supabase/migrations/` below contain the SQL statements stored by Production, with the original version identifiers and names. Each of the ten files was compared byte-for-byte against its Production `statements` entry after recovery:
 
 1. `20270101000028_initial_schema_no_seed_data.sql`
 2. `20270101000033_agent_dashboard.sql`

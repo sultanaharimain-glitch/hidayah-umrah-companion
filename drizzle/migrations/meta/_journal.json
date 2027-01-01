@@ -29,6 +29,20 @@
       "when": 1798717535467,
       "tag": "0003_agent_registers_jamaah_only",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798761600000,
+      "tag": "0004_add_jamaah_role",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798761600001,
+      "tag": "0005_supabase_auth_defaults_and_private_role_helpers",
+      "breakpoints": true
     }
   ]
 }

@@ -279,14 +279,14 @@ create or replace function private.clear_location_on_revoke()
 returns trigger
 language plpgsql security definer
 set search_path = ''
-as $
+as $func$
 begin
   if old.revoked_at is null and new.revoked_at is not null then
     delete from public.location_updates where passenger_id = new.passenger_id;
   end if;
   return new;
 end;
-$;
+$func$;
 revoke all on function private.clear_location_on_revoke() from public, anon, authenticated;
 create trigger clear_location_after_consent_revoked
 after update of revoked_at on public.location_shares

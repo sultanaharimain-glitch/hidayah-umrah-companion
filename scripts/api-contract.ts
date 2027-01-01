@@ -602,7 +602,8 @@ export async function renderClient(contract: ApiContract): Promise<string> {
         : "input"
       : null;
     const required = (op.input?.["required"] ?? []) as unknown[];
-    const parameter = op.input ? (required.length === 0 ? `input: ${inputType} = {}` : `input: ${inputType}`) : "";
+    const optionalInput = required.length === 0 && !op.input?.["oneOf"] && !op.input?.["anyOf"];
+    const parameter = op.input ? (optionalInput ? `input: ${inputType} = {}` : `input: ${inputType}`) : "";
     const call = `api.${op.method.toLowerCase()}<${outputType}>`;
     const known = output.shape
       ? `.then((data) => _knownEnums(data, ${JSON.stringify(output.shape)}) as ${outputType})`

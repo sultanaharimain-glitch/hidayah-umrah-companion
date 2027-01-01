@@ -293,7 +293,7 @@ export type Database = {
       is_team: { Args: { _user_id: string }; Returns: boolean }
     }
     Enums: {
-      app_role: "admin" | "staff" | "agent" | "tour_leader" | "muthowif"
+      app_role: "admin" | "staff" | "agent" | "tour_leader" | "muthowif" | "jamaah"
     }
     CompositeTypes: {
       [_ in never]: never

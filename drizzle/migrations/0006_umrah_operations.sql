@@ -26,7 +26,8 @@ create table public.trip_passengers (
   passenger_no integer,
   seat_no text,
   created_at timestamptz not null default now(),
-  unique (trip_id, passenger_no)
+  unique (trip_id, passenger_no),
+  unique (id, trip_id)
 );
 create index trip_passengers_trip_idx on public.trip_passengers(trip_id, group_code, full_name);
 create index trip_passengers_user_idx on public.trip_passengers(user_id) where user_id is not null;
@@ -60,30 +61,32 @@ create index meeting_points_trip_idx on public.meeting_points(trip_id, is_active
 create table public.location_shares (
   id uuid primary key default gen_random_uuid(),
   trip_id uuid not null references public.trips(id) on delete cascade,
-  passenger_id uuid not null unique references public.trip_passengers(id) on delete cascade,
+  passenger_id uuid not null unique,
   user_id uuid not null references auth.users(id) on delete cascade,
   consented_at timestamptz not null default now(),
   revoked_at timestamptz,
-  check (revoked_at is null or revoked_at >= consented_at)
+  check (revoked_at is null or revoked_at >= consented_at),
+  foreign key (passenger_id, trip_id) references public.trip_passengers(id, trip_id) on delete cascade
 );
 
 -- Only the latest position is stored; no movement history is retained.
 create table public.location_updates (
-  passenger_id uuid primary key references public.trip_passengers(id) on delete cascade,
+  passenger_id uuid primary key,
   trip_id uuid not null references public.trips(id) on delete cascade,
   user_id uuid not null references auth.users(id) on delete cascade,
   latitude numeric(9,6) not null check (latitude between -90 and 90),
   longitude numeric(9,6) not null check (longitude between -180 and 180),
   accuracy_m numeric(8,2),
   updated_at timestamptz not null default now(),
-  check (accuracy_m is null or accuracy_m >= 0)
+  check (accuracy_m is null or accuracy_m >= 0),
+  foreign key (passenger_id, trip_id) references public.trip_passengers(id, trip_id) on delete cascade
 );
 create index location_updates_trip_updated_idx on public.location_updates(trip_id, updated_at desc);
 
 create table public.luggage_items (
   id uuid primary key default gen_random_uuid(),
   trip_id uuid not null references public.trips(id) on delete cascade,
-  passenger_id uuid not null references public.trip_passengers(id) on delete cascade,
+  passenger_id uuid not null,
   tag_code text not null,
   description text not null default '',
   status text not null default 'pending' check (status in ('pending','checked','loaded','received','lost','damaged')),
@@ -92,7 +95,8 @@ create table public.luggage_items (
   loaded_at timestamptz,
   received_at timestamptz,
   created_at timestamptz not null default now(),
-  unique (trip_id, tag_code)
+  unique (trip_id, tag_code),
+  foreign key (passenger_id, trip_id) references public.trip_passengers(id, trip_id) on delete cascade
 );
 create index luggage_trip_status_idx on public.luggage_items(trip_id, status);
 create index luggage_passenger_idx on public.luggage_items(passenger_id);
@@ -109,7 +113,8 @@ create table public.flight_segments (
   arrival_at timestamptz,
   gate text,
   created_at timestamptz not null default now(),
-  check (arrival_at is null or arrival_at >= departure_at)
+  check (arrival_at is null or arrival_at >= departure_at),
+  unique (id, trip_id)
 );
 create index flight_segments_trip_departure_idx on public.flight_segments(trip_id, departure_at);
 
@@ -117,7 +122,7 @@ create table public.boarding_records (
   id uuid primary key default gen_random_uuid(),
   trip_id uuid not null references public.trips(id) on delete cascade,
   flight_segment_id uuid not null references public.flight_segments(id) on delete cascade,
-  passenger_id uuid not null references public.trip_passengers(id) on delete cascade,
+  passenger_id uuid not null,
   checkin_status text not null default 'pending' check (checkin_status in ('pending','checked_in','issue')),
   boarding_status text not null default 'pending' check (boarding_status in ('pending','boarded','no_show')),
   seat_no text,
@@ -126,14 +131,16 @@ create table public.boarding_records (
   boarded_at timestamptz,
   updated_by uuid references auth.users(id) on delete set null,
   updated_at timestamptz not null default now(),
-  unique (flight_segment_id, passenger_id)
+  unique (flight_segment_id, passenger_id),
+  foreign key (passenger_id, trip_id) references public.trip_passengers(id, trip_id) on delete cascade,
+  foreign key (flight_segment_id, trip_id) references public.flight_segments(id, trip_id) on delete cascade
 );
 create index boarding_trip_status_idx on public.boarding_records(trip_id, boarding_status);
 
 create table public.passenger_checklist_items (
   id uuid primary key default gen_random_uuid(),
   trip_id uuid not null references public.trips(id) on delete cascade,
-  passenger_id uuid not null references public.trip_passengers(id) on delete cascade,
+  passenger_id uuid not null,
   category text not null check (category in ('documents','baggage','health','boarding','other')),
   item_key text not null,
   label text not null,
@@ -141,7 +148,8 @@ create table public.passenger_checklist_items (
   checked_by uuid references auth.users(id) on delete set null,
   checked_at timestamptz,
   notes text not null default '',
-  unique (passenger_id, item_key)
+  unique (passenger_id, item_key),
+  foreign key (passenger_id, trip_id) references public.trip_passengers(id, trip_id) on delete cascade
 );
 create index passenger_checklist_trip_idx on public.passenger_checklist_items(trip_id, category, status);
 
@@ -246,7 +254,7 @@ for delete to authenticated using (private.can_operate_trip(trip_id));
 create policy trip_staff_assignments_read_team_or_self on public.trip_staff_assignments
 for select to authenticated using (private.is_team((select auth.uid())) or user_id = (select auth.uid()));
 create policy trip_staff_assignments_manage_team on public.trip_staff_assignments
-for all to authenticated using (private.is_team((select auth.uid()))) with check (private.is_team((select auth.uid())));
+for all to authenticated using (private.is_team((select auth.uid()))) with check (private.is_team((select auth.uid())) and private.has_role(user_id, role::public.app_role));
 
 create policy meeting_points_read_trip on public.meeting_points
 for select to authenticated using (private.can_view_trip(trip_id));

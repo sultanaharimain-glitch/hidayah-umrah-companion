@@ -266,13 +266,13 @@ for select to authenticated using (user_id = (select auth.uid()) or private.can_
 create policy location_shares_insert_self on public.location_shares
 for insert to authenticated with check (
   user_id = (select auth.uid())
-  and exists (select 1 from public.trip_passengers p where p.id = passenger_id and p.trip_id = trip_id and p.user_id = (select auth.uid()))
+  and exists (select 1 from public.trip_passengers p where p.id = location_shares.passenger_id and p.trip_id = location_shares.trip_id and p.user_id = (select auth.uid()))
 );
 create policy location_shares_update_self on public.location_shares
 for update to authenticated using (user_id = (select auth.uid()))
 with check (
   user_id = (select auth.uid())
-  and exists (select 1 from public.trip_passengers p where p.id = passenger_id and p.trip_id = trip_id and p.user_id = (select auth.uid()))
+  and exists (select 1 from public.trip_passengers p where p.id = location_updates.passenger_id and p.trip_id = location_updates.trip_id and p.user_id = (select auth.uid()))
 );
 
 create or replace function private.clear_location_on_revoke()

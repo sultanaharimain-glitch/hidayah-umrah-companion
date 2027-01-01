@@ -4,7 +4,7 @@ import { AppState } from "react-native";
 
 import { NotificationPrimer } from "@/components/os/NotificationPrimer";
 import { listMyBookings, type ListMyBookingsOutput } from "@/lib/api.gen";
-import { useLovableSession } from "@/lib/lovable-auth-phone";
+import { useSupabaseSession } from "@/lib/supabase-auth";
 import { notices } from "@/lib/notices";
 import { departureReminders } from "@/lib/reminders";
 
@@ -15,7 +15,7 @@ type Booking = ListMyBookingsOutput["bookings"][number];
  * terkonfirmasi milik pengguna, dan meminta izin notifikasi saat pendaftaran pertama terkonfirmasi.
  */
 export function DepartureReminders() {
-  const session = useLovableSession();
+  const session = useSupabaseSession();
   const signedIn = session.status === "signedIn";
   const ready = useRootNavigationState()?.key != null;
   const [bookings, setBookings] = useState<Booking[]>([]);

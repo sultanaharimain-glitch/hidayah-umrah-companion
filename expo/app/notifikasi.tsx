@@ -7,11 +7,11 @@ import { Text } from "@/components/ui/Text";
 import { listNotifications, markNotificationsRead } from "@/lib/api.gen";
 import { dateLong } from "@/lib/format";
 import { readable } from "@/lib/layout";
-import { useLovableSession } from "@/lib/lovable-auth-phone";
+import { useSupabaseSession } from "@/lib/supabase-auth";
 import { useLoad } from "@/lib/use-load";
 
 export default function Notifikasi() {
-  const session = useLovableSession();
+  const session = useSupabaseSession();
   const signedIn = session.status === "signedIn";
   const notices = useLoad(listNotifications, signedIn);
   const hasUnread = notices.data?.notifications.some((n) => !n.read) ?? false;

@@ -1,8 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod/v4";
 
-import { apiGet, apiHandlers } from "@/lib/api-route";
+import { apiDelete, apiError, apiGet, apiHandlers } from "@/lib/api-route";
 import { jamaahStatus } from "@/lib/api-schemas/karin";
+import { deleteOwnAccount } from "@/lib/supabase-auth-api.server";
 
 export const Route = createFileRoute("/api/public/me")({
   server: {
@@ -35,6 +36,17 @@ export const Route = createFileRoute("/api/public/me")({
             applicationRole: application.data?.role_wanted ?? null,
             unreadNotifications: unread.count ?? 0,
           };
+        },
+      }),
+      apiDelete({
+        name: "deleteMyAccount",
+        output: z.object({ deleted: z.boolean() }),
+        handler: async ({ request }) => {
+          const token = /^Bearer\s+(\S+)$/i.exec(request.headers.get("Authorization") ?? "")?.[1];
+          if (!token) throw apiError(401, "Sign-in required");
+          const result = await deleteOwnAccount(token);
+          if (result === "not_set_up") throw apiError(503, "Penghapusan akun belum aktif");
+          return { deleted: true };
         },
       }),
     ),

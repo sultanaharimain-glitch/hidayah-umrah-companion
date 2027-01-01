@@ -18,3 +18,6 @@
 - Toko (e-commerce)
 - Notifikasi push seketika saat aplikasi tertutup (menunggu akun Firebase dari pengguna), kompas kiblat langsung dengan sensor
 - Pusat info & tautan (publik dan khusus anggota)
+
+## Temuan review App Store
+- Hapus akun dari dalam aplikasi (pedoman 5.1.1(v)): belum ada jalur hapus akun di layar Akun

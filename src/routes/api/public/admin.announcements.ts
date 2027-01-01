@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod/v4";
 
 import { apiError, apiHandlers, apiPost } from "@/lib/api-route";
+import { callerRoles, isTeam } from "@/lib/roles.server";
 import { announcementRecipients } from "@/lib/api-schemas/karin";
 
 export const Route = createFileRoute("/api/public/admin/announcements")({
@@ -16,9 +17,7 @@ export const Route = createFileRoute("/api/public/admin/announcements")({
         }),
         output: z.object({ recipients: z.number() }),
         handler: async ({ input, supabase, userId }) => {
-          const team = await supabase.rpc("is_team", { _user_id: userId });
-          if (team.error) throw team.error;
-          if (!team.data) throw apiError(403, "Khusus tim perusahaan");
+          if (!isTeam(await callerRoles(supabase, userId))) throw apiError(403, "Khusus tim perusahaan");
           const bookings = await supabase
             .from("bookings")
             .select("user_id, status")

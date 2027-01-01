@@ -12,14 +12,14 @@ import { ApiError, submitAgentApplication } from "@/lib/api.gen";
 import { authMessage } from "@/lib/auth-message";
 import { success } from "@/lib/haptics";
 import { readable } from "@/lib/layout";
-import { signIn, signUp, useLovableSession } from "@/lib/lovable-auth-phone";
+import { useSupabaseSession } from "@/lib/supabase-auth";
 import { keyboardScrollProps } from "@/lib/motion";
 
 type Role = "agent" | "tour_leader" | "muthowif";
 
 export default function DaftarMitra() {
   const insets = useSafeAreaInsets();
-  const session = useLovableSession();
+  const session = useSupabaseSession();
   const [role, setRole] = useState<Role>("agent");
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
@@ -62,11 +62,8 @@ export default function DaftarMitra() {
             <Heading size={28}>Bergabung sebagai Mitra</Heading>
             <Text>Agen, Tour Leader dan Muthowif mendaftar di sini. Setiap pendaftaran diverifikasi oleh tim perusahaan sebelum aktif.</Text>
             <Text variant="caption">Buat akun atau masuk terlebih dahulu untuk mengisi formulir.</Text>
-            <Button className="mt-item" disabled={session.status === "loading"} onPress={() => void signUp().catch((e) => setError(authMessage(e)))}>
-              Buat akun
-            </Button>
-            <Button variant="tinted" disabled={session.status === "loading"} onPress={() => void signIn().catch((e) => setError(authMessage(e)))}>
-              Sudah punya akun, masuk
+            <Button className="mt-item" disabled={session.status === "loading"} onPress={() => router.navigate("/akun")}>
+              Masuk atau buat akun
             </Button>
             {error ? <Text className="text-destructive">{error}</Text> : null}
           </>

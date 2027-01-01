@@ -186,6 +186,13 @@ export function createBooking(input: CreateBookingInput): Promise<CreateBookingO
   return api.post<CreateBookingOutput>(`/api/public/bookings`, input);
 }
 
+export interface DeleteMyAccountOutput {
+  deleted: boolean;
+}
+export function deleteMyAccount(): Promise<DeleteMyAccountOutput> {
+  return api.delete<DeleteMyAccountOutput>(`/api/public/me`);
+}
+
 export interface GetAgentDashboardOutput {
   commissionEarnedIdr: number;
   commissionPendingIdr: number;

@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod/v4";
 
 import { apiError, apiGet, apiHandlers, apiPost } from "@/lib/api-route";
+import { callerRoles } from "@/lib/roles.server";
 import { AgentBooking, BOOKING_COLUMNS, toAgentBooking } from "@/lib/api-schemas/karin";
 
 export const Route = createFileRoute("/api/public/agent/bookings")({
@@ -11,9 +12,7 @@ export const Route = createFileRoute("/api/public/agent/bookings")({
         name: "listAgentBookings",
         output: z.object({ bookings: z.array(AgentBooking) }),
         handler: async ({ supabase, userId }) => {
-          const agent = await supabase.rpc("has_role", { _user_id: userId, _role: "agent" });
-          if (agent.error) throw agent.error;
-          if (!agent.data) throw apiError(403, "Khusus agen");
+          if (!(await callerRoles(supabase, userId)).has("agent")) throw apiError(403, "Khusus agen");
           const [rows, commissions] = await Promise.all([
             supabase
               .from("bookings")
@@ -41,9 +40,7 @@ export const Route = createFileRoute("/api/public/agent/bookings")({
         }),
         output: AgentBooking,
         handler: async ({ input, supabase, userId }) => {
-          const agent = await supabase.rpc("has_role", { _user_id: userId, _role: "agent" });
-          if (agent.error) throw agent.error;
-          if (!agent.data) throw apiError(403, "Khusus agen");
+          if (!(await callerRoles(supabase, userId)).has("agent")) throw apiError(403, "Khusus agen");
           const pkg = await supabase.from("packages").select("id, seats_left").eq("id", input.packageId).eq("is_active", true).maybeSingle();
           if (pkg.error) throw pkg.error;
           if (!pkg.data) throw apiError(404, "Paket tidak ditemukan");

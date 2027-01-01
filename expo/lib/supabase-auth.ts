@@ -105,6 +105,11 @@ export async function signOut(): Promise<void> {
   if (error) throw error;
 }
 
+/** Melupakan sesi di ponsel ini saja, dipakai setelah akun dihapus dan server tidak lagi mengenalnya. */
+export async function forgetSession(): Promise<void> {
+  await supabase.auth.signOut({ scope: "local" });
+}
+
 export async function getAccessToken(): Promise<string | null> {
   if (!isConfigured) return null;
   const { data, error } = await supabase.auth.getSession();

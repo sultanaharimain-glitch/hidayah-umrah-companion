@@ -150,7 +150,8 @@ export default function Akun() {
         {roles.includes("agent") ? <Row icon="chart.bar" title="Dasbor Agen" detail="Jamaah, performa dan komisi Anda" onPress={() => router.push("/agen")} /> : null}
         {isTeam ? <Row icon="checklist" title="Panel Tim" detail="Konfirmasi pendaftaran, verifikasi mitra dan komisi paket" onPress={() => router.push("/tim")} /> : null}
         {isTeam ? <Row icon="paperplane" title="Kirim Kabar" detail="Pengumuman untuk jamaah satu rombongan" onPress={() => router.push("/tim-kabar")} /> : null}
-        <Row icon="lock" title="Kebijakan Privasi" onPress={() => router.push("/privacy-policy")} last />
+        <Row icon="lock" title="Kebijakan Privasi" onPress={() => router.push("/privacy-policy")} />
+        <Row icon="trash" title="Hapus akun" detail="Menghapus akun dan data Anda secara permanen" onPress={() => router.push("/hapus-akun")} last />
       </View>
 
       <View className="mt-group px-margin">

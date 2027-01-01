@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod/v4";
 
 import { apiError, apiHandlers, apiPatch } from "@/lib/api-route";
+import { callerRoles } from "@/lib/roles.server";
 import { Application, APPLICATION_COLUMNS, toApplication } from "@/lib/api-schemas/karin";
 
 const ROLE_LABEL: Record<string, string> = { agent: "Agen / Mitra", tour_leader: "Tour Leader", muthowif: "Muthowif" };
@@ -14,9 +15,7 @@ export const Route = createFileRoute("/api/public/admin/applications/$id")({
         input: z.object({ id: z.uuid(), decision: z.enum(["approved", "rejected"]) }),
         output: Application,
         handler: async ({ input, supabase, userId }) => {
-          const admin = await supabase.rpc("has_role", { _user_id: userId, _role: "admin" });
-          if (admin.error) throw admin.error;
-          if (!admin.data) throw apiError(403, "Khusus admin");
+          if (!(await callerRoles(supabase, userId)).has("admin")) throw apiError(403, "Khusus admin");
           const { data, error } = await supabase
             .from("agent_applications")
             .update({ status: input.decision, reviewed_at: new Date().toISOString() })

@@ -46,3 +46,18 @@ export async function authenticateApiRequest(
     }),
   };
 }
+
+export type DeleteAccountResult = "deleted" | "not_set_up";
+
+/** Menghapus akun pemilik token lewat fungsi database delete_my_account, yang hanya menghapus pemanggilnya sendiri. */
+export async function deleteOwnAccount(accessToken: string): Promise<DeleteAccountResult> {
+  const client = createClient(supabaseUrl, publishableKey, {
+    global: { headers: { Authorization: `Bearer ${accessToken}` } },
+    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+  });
+  const { error } = await client.rpc("delete_my_account");
+  if (!error) return "deleted";
+  // PGRST202: fungsi belum ada di database, migrasi 0006 belum dijalankan.
+  if (error.code === "PGRST202") return "not_set_up";
+  throw new Error(`delete_my_account failed [${error.code}]: ${error.message}`);
+}

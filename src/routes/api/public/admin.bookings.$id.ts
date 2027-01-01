@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod/v4";
 
 import { apiError, apiHandlers, apiPatch } from "@/lib/api-route";
+import { callerRoles, isTeam } from "@/lib/roles.server";
 import { Booking, BOOKING_COLUMNS, BOOKING_STATUS_LABEL, toBooking } from "@/lib/api-schemas/karin";
 
 export const Route = createFileRoute("/api/public/admin/bookings/$id")({
@@ -12,9 +13,7 @@ export const Route = createFileRoute("/api/public/admin/bookings/$id")({
         input: z.object({ id: z.uuid(), status: z.enum(["pending", "confirmed", "departed", "completed", "cancelled"]) }),
         output: Booking,
         handler: async ({ input, supabase, userId }) => {
-          const team = await supabase.rpc("is_team", { _user_id: userId });
-          if (team.error) throw team.error;
-          if (!team.data) throw apiError(403, "Khusus tim perusahaan");
+          if (!isTeam(await callerRoles(supabase, userId))) throw apiError(403, "Khusus tim perusahaan");
           const { data, error } = await supabase
             .from("bookings")
             .update({ status: input.status, updated_at: new Date().toISOString() })

@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod/v4";
 
 import { apiError, apiGet, apiHandlers } from "@/lib/api-route";
+import { callerRoles } from "@/lib/roles.server";
 import { AgentPackage, PACKAGE_COLUMNS, toPackage } from "@/lib/api-schemas/karin";
 
 export const Route = createFileRoute("/api/public/agent/packages")({
@@ -11,9 +12,7 @@ export const Route = createFileRoute("/api/public/agent/packages")({
         name: "listAgentPackages",
         output: z.object({ packages: z.array(AgentPackage) }),
         handler: async ({ supabase, userId }) => {
-          const agent = await supabase.rpc("has_role", { _user_id: userId, _role: "agent" });
-          if (agent.error) throw agent.error;
-          if (!agent.data) throw apiError(403, "Khusus agen");
+          if (!(await callerRoles(supabase, userId)).has("agent")) throw apiError(403, "Khusus agen");
           const [rows, commissions] = await Promise.all([
             supabase.from("packages").select(PACKAGE_COLUMNS).eq("is_active", true).order("departure_date").order("id"),
             supabase.from("package_commissions").select("package_id, commission_idr"),

@@ -14,14 +14,14 @@ import { authMessage } from "@/lib/auth-message";
 import { dateLong, OFFICE, rupiahFull } from "@/lib/format";
 import { success } from "@/lib/haptics";
 import { readable } from "@/lib/layout";
-import { signIn, useLovableSession } from "@/lib/lovable-auth-phone";
+import { useSupabaseSession } from "@/lib/supabase-auth";
 import { keyboardScrollProps } from "@/lib/motion";
 import { useLoad } from "@/lib/use-load";
 
 export default function PaketDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const insets = useSafeAreaInsets();
-  const session = useLovableSession();
+  const session = useSupabaseSession();
   const pkg = useLoad(() => getPackage({ id: String(id) }));
   const [open, setOpen] = useState(false);
   const [name, setName] = useState("");
@@ -41,15 +41,7 @@ export default function PaketDetail() {
       setOpen(true);
       return;
     }
-    // Dipanggil langsung dari ketukan agar jendela masuk tidak diblokir.
-    signIn()
-      .then((user) => {
-        if (user) {
-          if (user.name) setName(user.name);
-          setOpen(true);
-        }
-      })
-      .catch((caught) => setError(authMessage(caught)));
+    router.navigate("/akun");
   }
 
   async function submit() {

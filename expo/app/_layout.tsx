@@ -119,6 +119,7 @@ export default function RootLayout() {
                       <Stack.Screen name="tim-kabar" options={pushed("Kirim Kabar")} />
                       <Stack.Screen name="agen" options={pushed("Dasbor Agen")} />
                       <Stack.Screen name="agen-daftar" options={pushed("Daftarkan Jamaah")} />
+                      <Stack.Screen name="hapus-akun" options={pushed("Hapus Akun")} />
                       <Stack.Screen name="privacy-policy" options={pushed("Kebijakan Privasi")} />
                     </Stack>
                     <DepartureReminders />

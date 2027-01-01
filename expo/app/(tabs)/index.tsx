@@ -16,7 +16,7 @@ import { listMyBookings, listPackages } from "@/lib/api.gen";
 import { useCity } from "@/lib/city";
 import { BOOKING_STATUS, dateLong, OFFICE } from "@/lib/format";
 import { readable } from "@/lib/layout";
-import { useLovableSession } from "@/lib/lovable-auth-phone";
+import { useSupabaseSession } from "@/lib/supabase-auth";
 import { clock, todayAndNext } from "@/lib/prayer";
 import { useTabPadding } from "@/lib/screen";
 import { brand, fonts } from "@/lib/theme";
@@ -29,7 +29,7 @@ export default function Beranda() {
   const minute = useNow("minute");
   const [, bump] = useState(0);
   const { today, next } = todayAndNext(city, new Date(Math.max(minute.getTime(), Date.now())));
-  const session = useLovableSession();
+  const session = useSupabaseSession();
   const packages = useLoad(listPackages);
   const bookings = useLoad(listMyBookings, session.status === "signedIn");
   const trip = bookings.data?.bookings.find((b) => b.status !== "cancelled" && b.status !== "completed");

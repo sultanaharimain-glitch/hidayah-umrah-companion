@@ -24,7 +24,7 @@ const SECTIONS: { title: string; body: string }[] = [
   },
   {
     title: "Menghapus akun",
-    body: "Anda dapat menghapus akun dari halaman Akun, menu Kelola akun. Untuk meminta penghapusan data pendaftaran, hubungi kami.",
+    body: "Anda dapat menghapus akun kapan saja dari halaman Akun, menu Hapus akun. Akun, profil, notifikasi, pendaftaran mitra dan pendaftaran paket yang belum dibayar ikut terhapus. Pendaftaran yang sudah dibayar di kantor tetap kami simpan sebagai catatan transaksi; untuk meminta penghapusannya, hubungi kami.",
   },
   { title: "Kontak", body: `${OFFICE.name}, ${OFFICE.city}. WhatsApp ${OFFICE.phone}.` },
 ];

@@ -9,7 +9,7 @@ import { Text } from "@/components/ui/Text";
 import { ApiError, askAssistant } from "@/lib/api.gen";
 import { authMessage } from "@/lib/auth-message";
 import { readable } from "@/lib/layout";
-import { signIn, signUp, useLovableSession } from "@/lib/lovable-auth-phone";
+import { useSupabaseSession } from "@/lib/supabase-auth";
 import { useTabPadding } from "@/lib/screen";
 import { symbolProps } from "@/lib/symbols";
 import { useThemeColors } from "@/lib/theme";
@@ -25,7 +25,7 @@ const STARTERS = ["Apa saja yang perlu disiapkan sebelum umrah?", "Paket mana ya
 export default function Asisten() {
   const pad = useTabPadding();
   const c = useThemeColors();
-  const session = useLovableSession();
+  const session = useSupabaseSession();
   const list = useRef<FlatListType<Message>>(null);
   const [messages, setMessages] = useState<Message[]>([]);
   const [draft, setDraft] = useState("");
@@ -92,11 +92,8 @@ export default function Asisten() {
             ) : (
               <View className="gap-item">
                 <Text>Masuk atau buat akun untuk mulai bertanya kepada asisten.</Text>
-                <Button disabled={session.status === "loading"} onPress={() => void signIn().catch((e) => setError(authMessage(e)))}>
-                  Masuk
-                </Button>
-                <Button variant="tinted" disabled={session.status === "loading"} onPress={() => void signUp().catch((e) => setError(authMessage(e)))}>
-                  Buat akun
+                <Button disabled={session.status === "loading"} onPress={() => router.navigate("/akun")}>
+                  Masuk atau buat akun
                 </Button>
                 {error ? <Text className="text-destructive">{error}</Text> : null}
               </View>

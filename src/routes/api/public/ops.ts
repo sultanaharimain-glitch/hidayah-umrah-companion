@@ -63,11 +63,14 @@ export const Route = createFileRoute("/api/public/ops")({
               group_code: input.group_code, user_id: input.user_id ?? null,
             }).select("*").single();
             fail(error);
+            if (!data) throw apiError(500, "Jamaah tidak berhasil dibuat");
             const checklistDefaults = [
-              ["documents","passport","Paspor asli"], ["documents","visa","Visa umrah"],
-              ["baggage","luggage_tag","Label bagasi"], ["health","health_check","Pemeriksaan kesehatan"],
-              ["boarding","boarding_pass","Boarding pass"],
-            ].map(([category,item_key,label]) => ({ trip_id: input.trip_id, passenger_id: data.id, category, item_key, label }));
+              { category: "documents", item_key: "passport", label: "Paspor asli" },
+              { category: "documents", item_key: "visa", label: "Visa umrah" },
+              { category: "baggage", item_key: "luggage_tag", label: "Label bagasi" },
+              { category: "health", item_key: "health_check", label: "Pemeriksaan kesehatan" },
+              { category: "boarding", item_key: "boarding_pass", label: "Boarding pass" },
+            ].map(item => ({ trip_id: input.trip_id, passenger_id: data.id, ...item }));
             const seeded = await supabase.from("passenger_checklist_items").insert(checklistDefaults);
             fail(seeded.error);
             return { ok: true, record: data };
@@ -114,10 +117,12 @@ export const Route = createFileRoute("/api/public/ops")({
               departure_at: input.departure_at, arrival_at: input.arrival_at ?? null,
             }).select("*").single();
             fail(error);
+            if (!data) throw apiError(500, "Segmen penerbangan tidak berhasil dibuat");
             const { data: passengers, error: passengerError } = await supabase.from("trip_passengers").select("id").eq("trip_id", input.trip_id);
             fail(passengerError);
-            if (passengers.length) {
-              const records = passengers.map(passenger => ({ trip_id: input.trip_id, flight_segment_id: data.id, passenger_id: passenger.id }));
+            const passengerRows = passengers ?? [];
+            if (passengerRows.length) {
+              const records = passengerRows.map(passenger => ({ trip_id: input.trip_id, flight_segment_id: data.id, passenger_id: passenger.id }));
               const seeded = await supabase.from("boarding_records").insert(records);
               fail(seeded.error);
             }

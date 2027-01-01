@@ -114,7 +114,7 @@ async function send(path: string, init: RequestInit, versionCheckSeq?: number): 
   headers.set("App-Version", appVersion());
   headers.set("App-Platform", Platform.OS);
   // No default: a missing label must stay distinguishable from device, store and preview.
-  const buildKind = process.env.EXPO_PUBLIC_BUILD_KIND;
+  const buildKind = process.env.EXPO_PUBLIC_BUILD_KIND ?? process.env.EXPO_PUBLIC_LOVABLE_BUILD_KIND;
   if (buildKind) headers.set("App-Env", buildKind);
   else headers.delete("App-Env");
   const token = tokenProvider ? await tokenProvider() : null;

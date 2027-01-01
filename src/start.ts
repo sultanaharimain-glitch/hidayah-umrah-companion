@@ -27,7 +27,5 @@ const csrfMiddleware = createCsrfMiddleware({
 // requestMiddleware runs on every request; functionMiddleware only on server functions, where
 // client sendContext is unvalidated input. Append to these arrays, never replace them.
 export const startInstance = createStart(() => ({
-  // lovableAuth() answers /api/auth/* and holds the auth options; load sign-in hooks from
-  // src/server/auth-hooks.server.ts with hooks: serverHooks(...). Users are known by their session cookie, so requireSupabaseAuth needs no attachSupabaseAuth here.
   requestMiddleware: [errorMiddleware, csrfMiddleware],
 }));

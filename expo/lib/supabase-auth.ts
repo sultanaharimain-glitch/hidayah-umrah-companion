@@ -75,10 +75,11 @@ export async function signIn(email: string, password: string): Promise<void> {
   if (error) throw error;
 }
 
-export async function signUp(email: string, password: string): Promise<void> {
+export async function signUp(email: string, password: string): Promise<boolean> {
   if (!isConfigured) throw new Error("Konfigurasi Supabase belum tersedia pada aplikasi ini.");
-  const { error } = await supabase.auth.signUp({ email: email.trim().toLowerCase(), password });
+  const { data, error } = await supabase.auth.signUp({ email: email.trim().toLowerCase(), password });
   if (error) throw error;
+  return data.session === null;
 }
 
 export async function signOut(): Promise<void> {

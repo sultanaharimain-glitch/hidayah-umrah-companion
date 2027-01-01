@@ -41,7 +41,7 @@ export const Route = createFileRoute("/api/public/ops")({
             supabase.from("location_shares").select("*").is("revoked_at", null).limit(500),
           ]);
           for (const result of [trips, passengers, luggage, flights, boarding, checklist, locations, shares]) if (result.error) throw result.error;
-          return { trips: trips.data, passengers: passengers.data, luggage: luggage.data, flights: flights.data, boarding: boarding.data, checklist: checklist.data, locations: locations.data, shares: shares.data };
+          return { trips: trips.data ?? [], passengers: passengers.data ?? [], luggage: luggage.data ?? [], flights: flights.data ?? [], boarding: boarding.data ?? [], checklist: checklist.data ?? [], locations: locations.data ?? [], shares: shares.data ?? [] };
         },
       }),
       apiPost({
@@ -65,7 +65,7 @@ export const Route = createFileRoute("/api/public/ops")({
           }
           if (input.action === "luggage_status") {
             const { data, error } = await supabase.from("luggage_items").update({
-              status: input.status, notes: input.notes, scanned_by: userId,
+              status: input.status, ...(input.notes !== undefined ? { notes: input.notes } : {}), scanned_by: userId,
               ...(input.status === "loaded" ? { loaded_at: new Date().toISOString() } : {}),
               ...(input.status === "received" ? { received_at: new Date().toISOString() } : {}),
             }).eq("id", input.id).select("*").single();
@@ -82,7 +82,7 @@ export const Route = createFileRoute("/api/public/ops")({
           }
           if (input.action === "checklist_status") {
             const { data, error } = await supabase.from("passenger_checklist_items").update({
-              status: input.status, notes: input.notes, checked_by: userId,
+              status: input.status, ...(input.notes !== undefined ? { notes: input.notes } : {}), checked_by: userId,
               checked_at: input.status === "done" ? new Date().toISOString() : null,
             }).eq("id", input.id).select("*").single();
             fail(error); return { ok: true, record: data };

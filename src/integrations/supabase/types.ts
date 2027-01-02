@@ -57,6 +57,81 @@ export type Database = {
         }
         Relationships: []
       }
+      boarding_records: {
+        Row: {
+          boarded_at: string | null
+          boarding_status: string
+          checked_in_at: string | null
+          checkin_status: string
+          flight_segment_id: string
+          id: string
+          passenger_id: string
+          seat_no: string | null
+          special_request: string
+          trip_id: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          boarded_at?: string | null
+          boarding_status?: string
+          checked_in_at?: string | null
+          checkin_status?: string
+          flight_segment_id: string
+          id?: string
+          passenger_id: string
+          seat_no?: string | null
+          special_request?: string
+          trip_id: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          boarded_at?: string | null
+          boarding_status?: string
+          checked_in_at?: string | null
+          checkin_status?: string
+          flight_segment_id?: string
+          id?: string
+          passenger_id?: string
+          seat_no?: string | null
+          special_request?: string
+          trip_id?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "boarding_records_flight_segment_id_fkey"
+            columns: ["flight_segment_id"]
+            isOneToOne: false
+            referencedRelation: "flight_segments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "boarding_records_flight_segment_id_trip_id_fkey"
+            columns: ["flight_segment_id", "trip_id"]
+            isOneToOne: false
+            referencedRelation: "flight_segments"
+            referencedColumns: ["id", "trip_id"]
+          },
+          {
+            foreignKeyName: "boarding_records_passenger_id_trip_id_fkey"
+            columns: ["passenger_id", "trip_id"]
+            isOneToOne: false
+            referencedRelation: "trip_passengers"
+            referencedColumns: ["id", "trip_id"]
+          },
+          {
+            foreignKeyName: "boarding_records_trip_id_fkey"
+            columns: ["trip_id"]
+            isOneToOne: false
+            referencedRelation: "trips"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       bookings: {
         Row: {
           agent_id: string | null
@@ -104,6 +179,252 @@ export type Database = {
             columns: ["package_id"]
             isOneToOne: false
             referencedRelation: "packages"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      flight_segments: {
+        Row: {
+          airline: string
+          arrival_at: string | null
+          created_at: string
+          departure_at: string
+          destination: string
+          direction: string
+          flight_number: string
+          gate: string | null
+          id: string
+          origin: string
+          trip_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          airline?: string
+          arrival_at?: string | null
+          created_at?: string
+          departure_at: string
+          destination: string
+          direction: string
+          flight_number?: string
+          gate?: string | null
+          id?: string
+          origin: string
+          trip_id: string
+        }
+        Update: {
+          airline?: string
+          arrival_at?: string | null
+          created_at?: string
+          departure_at?: string
+          destination?: string
+          direction?: string
+          flight_number?: string
+          gate?: string | null
+          id?: string
+          origin?: string
+          trip_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "flight_segments_trip_id_fkey"
+            columns: ["trip_id"]
+            isOneToOne: false
+            referencedRelation: "trips"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      location_shares: {
+        Row: {
+          consented_at: string
+          id: string
+          passenger_id: string
+          revoked_at: string | null
+          trip_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          consented_at?: string
+          id?: string
+          passenger_id: string
+          revoked_at?: string | null
+          trip_id: string
+          user_id: string
+        }
+        Update: {
+          consented_at?: string
+          id?: string
+          passenger_id?: string
+          revoked_at?: string | null
+          trip_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "location_shares_passenger_id_trip_id_fkey"
+            columns: ["passenger_id", "trip_id"]
+            isOneToOne: false
+            referencedRelation: "trip_passengers"
+            referencedColumns: ["id", "trip_id"]
+          },
+          {
+            foreignKeyName: "location_shares_trip_id_fkey"
+            columns: ["trip_id"]
+            isOneToOne: false
+            referencedRelation: "trips"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      location_updates: {
+        Row: {
+          accuracy_m: number | null
+          latitude: number
+          longitude: number
+          passenger_id: string
+          trip_id: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          accuracy_m?: number | null
+          latitude: number
+          longitude: number
+          passenger_id: string
+          trip_id: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          accuracy_m?: number | null
+          latitude?: number
+          longitude?: number
+          passenger_id?: string
+          trip_id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "location_updates_passenger_id_trip_id_fkey"
+            columns: ["passenger_id", "trip_id"]
+            isOneToOne: false
+            referencedRelation: "trip_passengers"
+            referencedColumns: ["id", "trip_id"]
+          },
+          {
+            foreignKeyName: "location_updates_trip_id_fkey"
+            columns: ["trip_id"]
+            isOneToOne: false
+            referencedRelation: "trips"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      luggage_items: {
+        Row: {
+          created_at: string
+          description: string
+          id: string
+          loaded_at: string | null
+          notes: string
+          passenger_id: string
+          received_at: string | null
+          scanned_by: string | null
+          status: string
+          tag_code: string
+          trip_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          description?: string
+          id?: string
+          loaded_at?: string | null
+          notes?: string
+          passenger_id: string
+          received_at?: string | null
+          scanned_by?: string | null
+          status?: string
+          tag_code: string
+          trip_id: string
+        }
+        Update: {
+          created_at?: string
+          description?: string
+          id?: string
+          loaded_at?: string | null
+          notes?: string
+          passenger_id?: string
+          received_at?: string | null
+          scanned_by?: string | null
+          status?: string
+          tag_code?: string
+          trip_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "luggage_items_passenger_id_trip_id_fkey"
+            columns: ["passenger_id", "trip_id"]
+            isOneToOne: false
+            referencedRelation: "trip_passengers"
+            referencedColumns: ["id", "trip_id"]
+          },
+          {
+            foreignKeyName: "luggage_items_trip_id_fkey"
+            columns: ["trip_id"]
+            isOneToOne: false
+            referencedRelation: "trips"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      meeting_points: {
+        Row: {
+          created_at: string
+          created_by: string
+          description: string
+          id: string
+          is_active: boolean
+          latitude: number
+          longitude: number
+          name: string
+          radius_m: number
+          trip_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by: string
+          description?: string
+          id?: string
+          is_active?: boolean
+          latitude: number
+          longitude: number
+          name: string
+          radius_m?: number
+          trip_id: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          description?: string
+          id?: string
+          is_active?: boolean
+          latitude?: number
+          longitude?: number
+          name?: string
+          radius_m?: number
+          trip_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "meeting_points_trip_id_fkey"
+            columns: ["trip_id"]
+            isOneToOne: false
+            referencedRelation: "trips"
             referencedColumns: ["id"]
           },
         ]
@@ -215,6 +536,61 @@ export type Database = {
         }
         Relationships: []
       }
+      passenger_checklist_items: {
+        Row: {
+          category: string
+          checked_at: string | null
+          checked_by: string | null
+          id: string
+          item_key: string
+          label: string
+          notes: string
+          passenger_id: string
+          status: string
+          trip_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          category: string
+          checked_at?: string | null
+          checked_by?: string | null
+          id?: string
+          item_key: string
+          label: string
+          notes?: string
+          passenger_id: string
+          status?: string
+          trip_id: string
+        }
+        Update: {
+          category?: string
+          checked_at?: string | null
+          checked_by?: string | null
+          id?: string
+          item_key?: string
+          label?: string
+          notes?: string
+          passenger_id?: string
+          status?: string
+          trip_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "passenger_checklist_items_passenger_id_trip_id_fkey"
+            columns: ["passenger_id", "trip_id"]
+            isOneToOne: false
+            referencedRelation: "trip_passengers"
+            referencedColumns: ["id", "trip_id"]
+          },
+          {
+            foreignKeyName: "passenger_checklist_items_trip_id_fkey"
+            columns: ["trip_id"]
+            isOneToOne: false
+            referencedRelation: "trips"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           city: string | null
@@ -245,6 +621,142 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      trip_passengers: {
+        Row: {
+          booking_id: string | null
+          created_at: string
+          full_name: string
+          group_code: string
+          id: string
+          passenger_no: number | null
+          phone: string | null
+          seat_no: string | null
+          trip_id: string
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          booking_id?: string | null
+          created_at?: string
+          full_name: string
+          group_code?: string
+          id?: string
+          passenger_no?: number | null
+          phone?: string | null
+          seat_no?: string | null
+          trip_id: string
+          user_id?: string | null
+        }
+        Update: {
+          booking_id?: string | null
+          created_at?: string
+          full_name?: string
+          group_code?: string
+          id?: string
+          passenger_no?: number | null
+          phone?: string | null
+          seat_no?: string | null
+          trip_id?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "trip_passengers_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: false
+            referencedRelation: "bookings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "trip_passengers_trip_id_fkey"
+            columns: ["trip_id"]
+            isOneToOne: false
+            referencedRelation: "trips"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      trip_staff_assignments: {
+        Row: {
+          assigned_by: string
+          created_at: string
+          id: string
+          role: string
+          trip_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          assigned_by: string
+          created_at?: string
+          id?: string
+          role: string
+          trip_id: string
+          user_id: string
+        }
+        Update: {
+          assigned_by?: string
+          created_at?: string
+          id?: string
+          role?: string
+          trip_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "trip_staff_assignments_trip_id_fkey"
+            columns: ["trip_id"]
+            isOneToOne: false
+            referencedRelation: "trips"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      trips: {
+        Row: {
+          created_at: string
+          created_by: string
+          departure_date: string
+          id: string
+          name: string
+          package_id: string | null
+          return_date: string | null
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by: string
+          departure_date: string
+          id?: string
+          name: string
+          package_id?: string | null
+          return_date?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          departure_date?: string
+          id?: string
+          name?: string
+          package_id?: string | null
+          return_date?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "trips_package_id_fkey"
+            columns: ["package_id"]
+            isOneToOne: false
+            referencedRelation: "packages"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       user_roles: {
         Row: {
@@ -293,7 +805,13 @@ export type Database = {
       is_team: { Args: { _user_id: string }; Returns: boolean }
     }
     Enums: {
-      app_role: "admin" | "staff" | "agent" | "tour_leader" | "muthowif"
+      app_role:
+        | "admin"
+        | "staff"
+        | "agent"
+        | "tour_leader"
+        | "muthowif"
+        | "jamaah"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -421,7 +939,14 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      app_role: ["admin", "staff", "agent", "tour_leader", "muthowif"],
+      app_role: [
+        "admin",
+        "staff",
+        "agent",
+        "tour_leader",
+        "muthowif",
+        "jamaah",
+      ],
     },
   },
 } as const

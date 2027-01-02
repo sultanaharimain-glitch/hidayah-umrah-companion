@@ -43,6 +43,13 @@
       "when": 1798761600001,
       "tag": "0005_supabase_auth_defaults_and_private_role_helpers",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798850295483,
+      "tag": "0006_umrah_operations_cloud",
+      "breakpoints": true
     }
   ]
 }

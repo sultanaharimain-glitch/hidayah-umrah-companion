@@ -1,3 +1,22 @@
+-- Lovable Cloud version of the operational modules. User ids are Lovable Auth ids, stored as plain uuids
+-- (no foreign keys to auth.users, which does not hold these users).
+create schema if not exists private;
+revoke all on schema private from public, anon;
+grant usage on schema private to authenticated, service_role;
+
+create or replace function private.has_role(_user_id uuid, _role public.app_role)
+returns boolean language sql stable security definer set search_path = ''
+as $$ select exists (select 1 from public.user_roles where user_id = _user_id and role = _role) $$;
+
+create or replace function private.is_team(_user_id uuid)
+returns boolean language sql stable security definer set search_path = ''
+as $$ select exists (select 1 from public.user_roles where user_id = _user_id and role in ('admin','staff')) $$;
+
+revoke all on function private.has_role(uuid, public.app_role) from public, anon;
+revoke all on function private.is_team(uuid) from public, anon;
+grant execute on function private.has_role(uuid, public.app_role) to authenticated, service_role;
+grant execute on function private.is_team(uuid) to authenticated, service_role;
+
 -- Karin Hidayah Tour: operational modules (staging-first)
 -- Trip operations, passenger manifests, location consent, baggage, flights and checklists.
 
@@ -8,7 +27,7 @@ create table public.trips (
   departure_date date not null,
   return_date date,
   status text not null default 'draft' check (status in ('draft','active','completed','cancelled')),
-  created_by uuid not null references auth.users(id),
+  created_by uuid not null,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   check (return_date is null or return_date >= departure_date)
@@ -19,7 +38,7 @@ create table public.trip_passengers (
   id uuid primary key default gen_random_uuid(),
   trip_id uuid not null references public.trips(id) on delete cascade,
   booking_id uuid references public.bookings(id) on delete set null,
-  user_id uuid references auth.users(id) on delete set null,
+  user_id uuid,
   full_name text not null,
   phone text,
   group_code text not null default 'A',
@@ -36,9 +55,9 @@ create index trip_passengers_booking_idx on public.trip_passengers(booking_id) w
 create table public.trip_staff_assignments (
   id uuid primary key default gen_random_uuid(),
   trip_id uuid not null references public.trips(id) on delete cascade,
-  user_id uuid not null references auth.users(id) on delete cascade,
+  user_id uuid not null,
   role text not null check (role in ('tour_leader','muthowif')),
-  assigned_by uuid not null references auth.users(id),
+  assigned_by uuid not null,
   created_at timestamptz not null default now(),
   unique (trip_id, user_id, role)
 );
@@ -53,7 +72,7 @@ create table public.meeting_points (
   longitude numeric(9,6) not null check (longitude between -180 and 180),
   radius_m integer not null default 250 check (radius_m between 25 and 5000),
   is_active boolean not null default true,
-  created_by uuid not null references auth.users(id),
+  created_by uuid not null,
   created_at timestamptz not null default now()
 );
 create index meeting_points_trip_idx on public.meeting_points(trip_id, is_active);
@@ -62,7 +81,7 @@ create table public.location_shares (
   id uuid primary key default gen_random_uuid(),
   trip_id uuid not null references public.trips(id) on delete cascade,
   passenger_id uuid not null unique,
-  user_id uuid not null references auth.users(id) on delete cascade,
+  user_id uuid not null,
   consented_at timestamptz not null default now(),
   revoked_at timestamptz,
   check (revoked_at is null or revoked_at >= consented_at),
@@ -73,7 +92,7 @@ create table public.location_shares (
 create table public.location_updates (
   passenger_id uuid primary key,
   trip_id uuid not null references public.trips(id) on delete cascade,
-  user_id uuid not null references auth.users(id) on delete cascade,
+  user_id uuid not null,
   latitude numeric(9,6) not null check (latitude between -90 and 90),
   longitude numeric(9,6) not null check (longitude between -180 and 180),
   accuracy_m numeric(8,2),
@@ -91,7 +110,7 @@ create table public.luggage_items (
   description text not null default '',
   status text not null default 'pending' check (status in ('pending','checked','loaded','received','lost','damaged')),
   notes text not null default '',
-  scanned_by uuid references auth.users(id) on delete set null,
+  scanned_by uuid,
   loaded_at timestamptz,
   received_at timestamptz,
   created_at timestamptz not null default now(),
@@ -129,7 +148,7 @@ create table public.boarding_records (
   special_request text not null default '',
   checked_in_at timestamptz,
   boarded_at timestamptz,
-  updated_by uuid references auth.users(id) on delete set null,
+  updated_by uuid,
   updated_at timestamptz not null default now(),
   unique (flight_segment_id, passenger_id),
   foreign key (passenger_id, trip_id) references public.trip_passengers(id, trip_id) on delete cascade,
@@ -145,7 +164,7 @@ create table public.passenger_checklist_items (
   item_key text not null,
   label text not null,
   status text not null default 'pending' check (status in ('pending','done','waived')),
-  checked_by uuid references auth.users(id) on delete set null,
+  checked_by uuid,
   checked_at timestamptz,
   notes text not null default '',
   unique (passenger_id, item_key),
@@ -343,3 +362,72 @@ for all to authenticated using (private.can_operate_trip(trip_id)) with check (p
 
 comment on table public.location_shares is 'Explicit passenger consent for trip location sharing. Revoke by setting revoked_at.';
 comment on table public.location_updates is 'Stores only the latest consented passenger location; no location history.';
+
+-- Remove overlapping permissive SELECT policies and index operational foreign keys.
+drop policy if exists trip_staff_assignments_manage_team on public.trip_staff_assignments;
+create policy trip_staff_assignments_insert_team on public.trip_staff_assignments
+for insert to authenticated
+with check (private.is_team((select auth.uid())) and private.has_role(user_id, role::public.app_role));
+create policy trip_staff_assignments_update_team on public.trip_staff_assignments
+for update to authenticated
+using (private.is_team((select auth.uid())))
+with check (private.is_team((select auth.uid())) and private.has_role(user_id, role::public.app_role));
+create policy trip_staff_assignments_delete_team on public.trip_staff_assignments
+for delete to authenticated using (private.is_team((select auth.uid())));
+
+drop policy if exists meeting_points_manage_operator on public.meeting_points;
+create policy meeting_points_insert_operator on public.meeting_points
+for insert to authenticated with check (private.can_operate_trip(trip_id));
+create policy meeting_points_update_operator on public.meeting_points
+for update to authenticated using (private.can_operate_trip(trip_id)) with check (private.can_operate_trip(trip_id));
+create policy meeting_points_delete_operator on public.meeting_points
+for delete to authenticated using (private.can_operate_trip(trip_id));
+
+drop policy if exists luggage_manage_operator on public.luggage_items;
+create policy luggage_insert_operator on public.luggage_items
+for insert to authenticated with check (private.can_operate_trip(trip_id));
+create policy luggage_update_operator on public.luggage_items
+for update to authenticated using (private.can_operate_trip(trip_id)) with check (private.can_operate_trip(trip_id));
+create policy luggage_delete_operator on public.luggage_items
+for delete to authenticated using (private.can_operate_trip(trip_id));
+
+drop policy if exists flight_segments_manage_operator on public.flight_segments;
+create policy flight_segments_insert_operator on public.flight_segments
+for insert to authenticated with check (private.can_operate_trip(trip_id));
+create policy flight_segments_update_operator on public.flight_segments
+for update to authenticated using (private.can_operate_trip(trip_id)) with check (private.can_operate_trip(trip_id));
+create policy flight_segments_delete_operator on public.flight_segments
+for delete to authenticated using (private.can_operate_trip(trip_id));
+
+drop policy if exists boarding_records_manage_operator on public.boarding_records;
+create policy boarding_records_insert_operator on public.boarding_records
+for insert to authenticated with check (private.can_operate_trip(trip_id));
+create policy boarding_records_update_operator on public.boarding_records
+for update to authenticated using (private.can_operate_trip(trip_id)) with check (private.can_operate_trip(trip_id));
+create policy boarding_records_delete_operator on public.boarding_records
+for delete to authenticated using (private.can_operate_trip(trip_id));
+
+drop policy if exists passenger_checklist_manage_operator on public.passenger_checklist_items;
+create policy passenger_checklist_insert_operator on public.passenger_checklist_items
+for insert to authenticated with check (private.can_operate_trip(trip_id));
+create policy passenger_checklist_update_operator on public.passenger_checklist_items
+for update to authenticated using (private.can_operate_trip(trip_id)) with check (private.can_operate_trip(trip_id));
+create policy passenger_checklist_delete_operator on public.passenger_checklist_items
+for delete to authenticated using (private.can_operate_trip(trip_id));
+
+create index if not exists trips_created_by_idx on public.trips(created_by);
+create index if not exists trips_package_id_idx on public.trips(package_id);
+create index if not exists trip_staff_assigned_by_idx on public.trip_staff_assignments(assigned_by);
+create index if not exists meeting_points_created_by_idx on public.meeting_points(created_by);
+create index if not exists location_shares_passenger_trip_idx on public.location_shares(passenger_id, trip_id);
+create index if not exists location_shares_trip_idx on public.location_shares(trip_id);
+create index if not exists location_shares_user_idx on public.location_shares(user_id);
+create index if not exists location_updates_passenger_trip_idx on public.location_updates(passenger_id, trip_id);
+create index if not exists location_updates_user_idx on public.location_updates(user_id);
+create index if not exists luggage_passenger_trip_idx on public.luggage_items(passenger_id, trip_id);
+create index if not exists luggage_scanned_by_idx on public.luggage_items(scanned_by);
+create index if not exists boarding_flight_trip_idx on public.boarding_records(flight_segment_id, trip_id);
+create index if not exists boarding_passenger_trip_idx on public.boarding_records(passenger_id, trip_id);
+create index if not exists boarding_updated_by_idx on public.boarding_records(updated_by);
+create index if not exists checklist_passenger_trip_idx on public.passenger_checklist_items(passenger_id, trip_id);
+create index if not exists checklist_checked_by_idx on public.passenger_checklist_items(checked_by);
